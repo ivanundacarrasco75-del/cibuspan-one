@@ -14,6 +14,21 @@ const root = new URL('../', import.meta.url)
 const leer = (path) => fs.readFileSync(new URL(path, root), 'utf8')
 const compilar = (source) => ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText
 
+test('El menú de Inventario y Despachos permite acceso con una opción autorizada sin ampliar permisos', () => {
+  const menu = utilPermisos.PANTALLA_MENU_INVENTARIO
+  for (const permiso of ['Inventario', 'Despachos', 'Historial despachos', 'Documentos', 'Reportes', 'Inventario y Despachos · Kardex']) {
+    const puede = ruta => puedeAbrirPantalla(ruta, 'BODEGUERO', [permiso])
+    assert.equal(puede(menu), true, permiso)
+    assert.deepEqual(filtrarModulosPermitidos([{entrada:menu,items:[]}],puede), [{entrada:menu,items:[]}])
+    assert.equal(puedeAbrirPantalla(menu, 'BODEGUERO', [permiso], utilPermisos.PANTALLAS_MENU_INVENTARIO), false)
+  }
+  assert.equal(puedeAbrirPantalla(menu, 'BODEGUERO', ['Despachos'], [menu]), false)
+  assert.equal(puedeAbrirPantalla(menu, 'BODEGUERO', []), false)
+  assert.equal(puedeAbrirPantalla(menu, 'BODEGUERO', ['Producción']), false)
+  assert.equal(puedeAbrirPantalla('Inventario y Despachos · Kardex', 'BODEGUERO', ['Despachos']), false)
+  assert.equal(puedeAbrirPantalla('Inventario y Despachos · Despachos', 'BODEGUERO', ['Inventario']), false)
+})
+
 test('El menú Comercial conserva permisos exactos y antiguos sin conceder opciones hermanas', () => {
   const menu = utilPermisos.PANTALLA_MENU_COMERCIAL
   for (const permiso of ['Comercial · Ventas', 'Pedidos', 'Campo comercial', 'KPI KAM']) {

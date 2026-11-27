@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
-import { filtrarModulosPermitidos, PANTALLA_MENU_COMERCIAL, PANTALLA_FACTURAS_COMPRAS, PANTALLA_MENU_COMPRAS, PANTALLA_MENU_FINANZAS, PANTALLA_MENU_PRODUCCION, PANTALLAS_DOCUMENTOS_COMPRAS } from "../../utils/permisosAplicacion"
+import { filtrarModulosPermitidos, PANTALLA_MENU_COMERCIAL, PANTALLA_MENU_INVENTARIO, PANTALLA_FACTURAS_COMPRAS, PANTALLA_MENU_COMPRAS, PANTALLA_MENU_FINANZAS, PANTALLA_MENU_PRODUCCION, PANTALLAS_DOCUMENTOS_COMPRAS } from "../../utils/permisosAplicacion"
 import LogoCibuspan from "../LogoCibuspan"
 
 type LayoutProps = {
@@ -77,17 +77,8 @@ const modulos: Modulo[] = [
     id: "Inventario y Despachos",
     etiqueta: "Inventario y Despachos",
     icono: "inventario",
-    entrada: "Inventario y Despachos · Resumen",
-    items: [
-      { pantalla: "Inventario y Despachos · Resumen", etiqueta: "Resumen" },
-      { pantalla: "Inventario y Despachos · Inventario", etiqueta: "Inventario" },
-      { pantalla: "Inventario y Despachos · Kardex", etiqueta: "Kardex" },
-      { pantalla: "Inventario y Despachos · Preparación", etiqueta: "Preparación" },
-      { pantalla: "Inventario y Despachos · Despachos", etiqueta: "Despachos" },
-      { pantalla: "Inventario y Despachos · Documentos", etiqueta: "Documentos" },
-      { pantalla: "Inventario y Despachos · Historial", etiqueta: "Historial" },
-      { pantalla: "Inventario y Despachos · Análisis", etiqueta: "Análisis" },
-    ],
+    entrada: PANTALLA_MENU_INVENTARIO,
+    items: [],
   },
   {
     id: "Compras",
@@ -267,6 +258,13 @@ export default function Layout({
       </header>
 
       <main className="c1-content">
+        {moduloActualId === "Inventario y Despachos" && pantalla !== PANTALLA_MENU_INVENTARIO && puedeAcceder(PANTALLA_MENU_INVENTARIO) && (
+          <nav className="c1-subnav-shell c1-compras-regreso" aria-label="Navegación de Inventario y Despachos">
+            <button type="button" className="c1-subnav-item" onClick={() => navegar(PANTALLA_MENU_INVENTARIO)}>
+              <span aria-hidden="true">← </span>Volver a Inventario y Despachos
+            </button>
+          </nav>
+        )}
         {moduloActualId === "Comercial" && pantalla !== PANTALLA_MENU_COMERCIAL && puedeAcceder(PANTALLA_MENU_COMERCIAL) && (
           <nav className="c1-subnav-shell c1-compras-regreso" aria-label="Navegación de Comercial">
             <button type="button" className="c1-subnav-item" onClick={() => navegar(PANTALLA_MENU_COMERCIAL)}>

@@ -61,6 +61,20 @@ LiquidarAnticipoRetencion.tsx, anticiposRepository.ts, retencionesRepository.ts,
 la migración nueva, verificar_anticipos_retencion_pendiente_sql.mjs y esta guía.
 Dashboard y contratos de otros módulos sin cambios.
 
+27/11/2026, **Inventario y Despachos con menú de tarjetas**.
+Sobre main `f59e4c4`. Iván solicita la estructura de tarjetas de los otros módulos.
+Producción ya utiliza MenuTarjetas. Nuevo InventarioDespachosMenu reutiliza el mismo
+componente y estilos para las ocho opciones existentes: Resumen, Inventario, Kardex,
+Preparación, Despachos, Documentos, Historial y Análisis. El botón del módulo abre
+el menú y sus pantallas incluyen Volver a Inventario y Despachos. Se conservan las
+rutas anteriores y su contenido. Cada tarjeta respeta su permiso existente;
+la entrada del menú requiere alguna opción autorizada, sin ampliar permisos.
+32 pruebas de permisos correctas y npm run build correcto, con advertencia habitual
+de tamaño de chunks. Sin recorrido visual autenticado; reutiliza el diseño adaptable
+existente. Archivos: InventarioDespachosMenu.tsx, App.tsx, Layout.tsx,
+permisosAplicacion.ts, verificar_usuarios_permisos.mjs y esta guía.
+Sin SQL ni cambios de datos. Dashboard intacto. Pendiente aprobación de publicación.
+
 27/11/2026, **Preparación del arranque de Producción y Despachos del 01/12**.
 Sobre main `57ee87e`, en árbol aislado codex/arranque-pt. Iván cargará el físico real
 ese día antes de operar. Consulta de sólo lectura al proyecto eodcwkuexldsbomflthe:

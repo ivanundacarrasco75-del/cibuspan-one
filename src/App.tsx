@@ -16,7 +16,7 @@ import {
   PANTALLA_ANTICIPOS, PANTALLA_RETENCIONES, PANTALLA_RETENCIONES_COMPRAS,
   PANTALLA_REPORTES_FINANZAS,
   PANTALLA_PRESTAMOS, PANTALLA_IMPUESTOS, PANTALLA_CXC, PANTALLA_COBROS,
-  PANTALLA_MENU_COMERCIAL,
+  PANTALLA_MENU_COMERCIAL, PANTALLA_MENU_INVENTARIO,
 } from "./utils/permisosAplicacion"
 
 // V12.11: cada módulo se descarga solo cuando el usuario lo abre.
@@ -32,6 +32,7 @@ const Impuestos = lazy(() => import("./pages/Impuestos"))
 const Prestamos = lazy(() => import("./pages/Prestamos"))
 const ProduccionResumen = lazy(() => import("./pages/ProduccionResumen"))
 const ComercialMenu = lazy(() => import("./pages/ComercialMenu"))
+const InventarioDespachosMenu = lazy(() => import("./pages/InventarioDespachosMenu"))
 const FinanzasPagosCompras = lazy(() => import("./pages/FinanzasPagosCompras"))
 const Anticipos = lazy(() => import("./pages/Anticipos"))
 const RetencionesCompras = lazy(() => import("./pages/RetencionesCompras"))
@@ -468,6 +469,9 @@ function App() {
       // ---------------------------------------------------------
       // INVENTARIO Y DESPACHOS
       // ---------------------------------------------------------
+      case PANTALLA_MENU_INVENTARIO:
+        return <InventarioDespachosMenu puedeAcceder={puedeAcceder} cambiarPantalla={setPantalla} />
+
       case "Inventario y Despachos · Resumen":
       case "Inventario y Despachos · Inventario":
       case "Inventario":
