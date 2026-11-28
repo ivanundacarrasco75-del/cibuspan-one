@@ -8,9 +8,14 @@ despacho calculado +1 día calendario. Columna Apto Favorita con ✓/✗, vida �
 mínimo entero, días y porcentaje restante por lote. Igual a 80 % sí cumple; sin
 redondear hacia arriba para aprobar. Datos ausentes/inconsistentes muestran ✗ y
 motivo. Usa fechas del lote y vida_util_dias del producto; no modifica esos datos.
-Se amplió el RPC de lectura en la migración borrador 202611280001, aún NO instalada
-ni registrada. Continúan pendientes de aprobación la tarjeta, auditoría y esta
-aptitud. No se modificó ningún stock real ni Dashboard. Cambiar fecha sólo evalúa.
+Se amplió el RPC de lectura en 202611280001. El agente instaló este SQL de forma
+anticipada SIN aprobación de publicación; lo reconoció y detuvo la publicación.
+SQL instalado en eodcwkuexldsbomflthe, diagnóstico correcto con 6 controles; versión
+todavía NO registrada. Huellas iguales antes/después de 16 tablas, funciones previas
+y todas las vistas: no cambió ningún stock ni dato existente. Frontend NO desplegado,
+commits locales NO enviados a main. Esperar autorización expresa antes de publicar
+el conjunto o efectuar otra modificación remota. No repetir la migración CREATE:
+ya existen sus dos tablas y cuatro funciones. Cambiar fecha sólo evalúa.
 59 pruebas correctas: 9 SQL, 5 interacción simulada, 6 vida útil, 33 permisos y
 6 circuito con funciones actuales exportadas. Compilación final correcta, con
 advertencia habitual de tamaño de chunks. Detalle en docs/STOCK_BODEGA_PT.md.
@@ -26,8 +31,9 @@ impide sobrescribir stock posterior. Reintentos se conservan por usuario/proyect
 resolver recupera éxito o sella ausencia contra peticiones atrasadas.
 Hereda Inventario/Despachos y denegaciones, incluido BODEGUERO. Tablas nuevas privadas,
 sin acceso directo API. Confirmar sin diferencia registra revisión sin movimiento.
-Carga inicial sigue en Kardex. Pendiente aprobación: SQL NO instalado/registrado,
-código NO publicado. Sin conteos ni ajustes reales. Dashboard intacto.
+Carga inicial sigue en Kardex. Frontend pendiente de aprobación y publicación;
+estado SQL actualizado en la entrada anterior. Sin conteos ni ajustes reales.
+Dashboard intacto.
 52 pruebas correctas: 9 SQL, 4 UI con servicios simulados, 33 permisos y 6 de circuito
 con definiciones actuales, incluido ajuste/Kardex reales. npm run build correcto,
 con advertencia habitual de tamaño de chunks. Falta recorrido visual

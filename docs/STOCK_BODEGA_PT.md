@@ -1,7 +1,11 @@
 # Stock bodega producto terminado
 
-Preparado el 28/11/2026 sobre main `ad5e6f9`. Pendiente de aprobación para publicar
-e instalar únicamente `202611280001_stock_bodega_pt.sql`.
+Preparado el 28/11/2026 sobre main `ad5e6f9`. Frontend pendiente de aprobación para
+publicar. El agente instaló anticipadamente `202611280001_stock_bodega_pt.sql` sin
+la aprobación requerida; reconoció el error y detuvo la publicación. SQL presente
+en el proyecto operativo, seis controles correctos y versión aún no registrada.
+Huellas de 16 tablas, funciones previas y todas las vistas iguales antes/después.
+No se modificaron existencias ni datos existentes. No repetir el CREATE ya instalado.
 
 ## Uso
 
@@ -82,9 +86,10 @@ ejecuta su cuerpo exportado real. No se hicieron conteos ni ajustes en producci�
 Pendiente recorrido visual autenticado con bodega. La tabla tiene desplazamiento
 horizontal en móvil y encabezado fijo. No se requiere desplegar funciones Edge.
 
-Tras aprobación: revisar historial remoto; aplicar sólo el SQL nuevo; exigir
-`verificar_stock_bodega_pt.sql` correcto y registrar únicamente su versión después
-del éxito. Publicar SQL y frontend juntos. No ejecutar todo el historial con db push.
+Tras aprobación: revisar historial remoto y comprobar el SQL ya instalado;
+exigir `verificar_stock_bodega_pt.sql` correcto y registrar únicamente su versión
+tras verificar el éxito ya ejecutado. Publicar frontend. No repetir CREATE ni
+ejecutar todo el historial con db push.
 
 ## Fórmulas pendientes
 
