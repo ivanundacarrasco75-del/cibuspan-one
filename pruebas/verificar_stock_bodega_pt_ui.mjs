@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import vm from 'node:vm'
 import ts from 'typescript'
+import * as vidaUtil from '../src/utils/vidaUtilFavorita.ts'
 
 const fuente=await readFile(new URL('../src/pages/StockBodegaPT.tsx',import.meta.url),'utf8')
 const codigo=ts.transpileModule(fuente,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText
 const fila={id:'lote-1',producto_id:'producto-1',sku:'SKU-01',producto:'Pan',lote:'L-01',fecha_vencimiento:'2026-12-20',
- cantidad:50,revision:'2026-11-28T10:00:00Z',reservado:20,disponible:30,ultima:null}
+ fecha_produccion:'2026-11-20',vida_util_dias:30,cantidad:50,revision:'2026-11-28T10:00:00Z',reservado:20,disponible:30,ultima:null}
 function montar({almacen=new Map(),guardar,resolver}={}){
  const llamadas=[],slots=[],efectos=[];let cursor=0
  const localStorage={get length(){return almacen.size},key:i=>[...almacen.keys()][i]??null,getItem:k=>almacen.get(k)??null,setItem:(k,v)=>almacen.set(k,v),removeItem:k=>almacen.delete(k)}
@@ -25,7 +26,7 @@ function montar({almacen=new Map(),guardar,resolver}={}){
    useState:inicial=>{const i=cursor++;slots[i]??={valor:inicial};return[slots[i].valor,v=>{slots[i].valor=typeof v==='function'?v(slots[i].valor):v}]},
    useRef:inicial=>{const i=cursor++;slots[i]??={current:inicial};return slots[i]},
    useEffect:(fn,deps)=>{const i=cursor++;if(!slots[i]||deps.some((v,j)=>v!==slots[i].deps[j])){slots[i]?.limpiar?.();slots[i]={deps};efectos.push(()=>{slots[i].limpiar=fn()})}},
-  }:n.includes('stockBodegaRepository')?api:{}})
+  }:n.includes('stockBodegaRepository')?api:n.includes('vidaUtilFavorita')?vidaUtil:{}})
  function elementos(n){if(!n||typeof n!=='object')return[];if(Array.isArray(n))return n.flatMap(elementos);return[n,...elementos(n.props?.children)]}
  const render=()=>{cursor=0;const e=elementos(module.exports.default());while(efectos.length)efectos.shift()();return e}
  const listo=async()=>{for(let n=0;n<4;n++){render();await Promise.resolve()}return render()}
@@ -70,4 +71,12 @@ test('Resolver un intento conserva la copia de otro conteo abierto en otra pesta
  await p.boton('Comprobar resultado').props.onClick();await p.listo()
  assert.equal(p.almacen.size,1);assert.equal(p.almacen.has('prueba-stock-bodega:otro-conteo'),true)
  assert.equal(p.boton('Confirmar').props.disabled,true)
+})
+test('La casilla de Favorita cambia al mover preparación y usa despacho al día siguiente',async()=>{
+ const p=montar();await p.listo()
+ p.campo('Fecha de preparación').props.onChange({target:{value:'2026-11-25'}})
+ assert(p.render().some(n=>n.props?.['aria-label']==='Apto para Favorita'))
+ p.campo('Fecha de preparación').props.onChange({target:{value:'2026-11-26'}})
+ assert(p.render().some(n=>n.props?.['aria-label']==='No apto para Favorita'))
+ assert.equal(p.llamadas.length,0)
 })

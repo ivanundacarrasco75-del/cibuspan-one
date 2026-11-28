@@ -14,9 +14,9 @@ test('Confirmación de bodega con auditoría y recuperación segura',async t=>{
    create function app_exigir_operacion(text[]) returns void language plpgsql as $$begin
     if current_setting('ensayo.permitido',true)<>'si' then raise exception 'Sin permiso' using errcode='42501';end if;end$$;
    create table app_profiles(user_id uuid, nombre text,email text,activo boolean);
-   create table productos(id uuid primary key,codigo text,nombre text,corto text);
+   create table productos(id uuid primary key,codigo text,nombre text,corto text,vida_util_dias integer default 30);
    create table inventario_lotes(id uuid primary key,producto_id uuid,lote text,fecha_vencimiento date,
-    cantidad integer,actualizado_en timestamptz,inv_archivo_id uuid);
+    cantidad integer,actualizado_en timestamptz,inv_archivo_id uuid,fecha_produccion date default current_date);
    create table reservas(lote_id uuid,cantidad integer);
    create table ajustes(id uuid primary key,delta integer);
    create view stock_disponible_lotes as select l.id,coalesce(r.cantidad,0) cantidad_reservada,

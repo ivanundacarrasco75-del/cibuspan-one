@@ -16,6 +16,10 @@
 .bpt-tabla td.bpt-editada { background: #fff2bd; }
 .bpt-tabla small { display: block; min-width: 160px; margin-top: 3px; color: #59657b; }
 .bpt-numero { text-align: right; font-variant-numeric: tabular-nums; }
+.bpt-aptitud { text-align: center; }
+.bpt-apto, .bpt-no-apto { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid currentColor; border-radius: 4px; font-size: 22px; font-weight: 700; }
+.bpt-apto { color: #12633e; background: #e4f8ef; }
+.bpt-no-apto { color: #a11c2e; background: #fff0f0; }
 .bpt-paginacion { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
 .bpt-historial { margin-top: 25px; }
 .bpt-ayuda { color: #59657b; font-size: 13px; }

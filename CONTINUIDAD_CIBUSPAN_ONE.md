@@ -1,5 +1,20 @@
 # Continuidad de CIBUSPAN ONE
 
+28/11/2026, **Vida útil para despacho Favorita en Stock bodega PT**.
+Sobre el estado local `59239c7`, todavía pendiente de publicación. Iván indica que
+Favorita exige al menos 80 % de vida útil restante y recibe al día siguiente de
+preparar el pedido. Selector de preparación inicializado con la fecha de Ecuador,
+despacho calculado +1 día calendario. Columna Apto Favorita con ✓/✗, vida útil SKU,
+mínimo entero, días y porcentaje restante por lote. Igual a 80 % sí cumple; sin
+redondear hacia arriba para aprobar. Datos ausentes/inconsistentes muestran ✗ y
+motivo. Usa fechas del lote y vida_util_dias del producto; no modifica esos datos.
+Se amplió el RPC de lectura en la migración borrador 202611280001, aún NO instalada
+ni registrada. Continúan pendientes de aprobación la tarjeta, auditoría y esta
+aptitud. No se modificó ningún stock real ni Dashboard. Cambiar fecha sólo evalúa.
+59 pruebas correctas: 9 SQL, 5 interacción simulada, 6 vida útil, 33 permisos y
+6 circuito con funciones actuales exportadas. Compilación final correcta, con
+advertencia habitual de tamaño de chunks. Detalle en docs/STOCK_BODEGA_PT.md.
+
 28/11/2026, **Stock bodega producto terminado por SKU/lote**.
 Sobre main `ad5e6f9`. Iván solicita tarjeta y tabla tipo Excel para confirmar stock
 con responsable/hora de cada cambio; confirmó campo Causa o motivo del ajuste.

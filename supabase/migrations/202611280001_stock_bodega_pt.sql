@@ -26,7 +26,7 @@ begin
  perform public.app_exigir_operacion(array['Inventario','Despachos']);
  if p_pagina is null or p_pagina<0 or p_pagina>100000 then raise exception 'Página inválida.'; end if;
  with filas as (
-  select l.id,l.producto_id,p.codigo sku,p.corto producto,l.lote,l.fecha_vencimiento,l.cantidad,
+  select l.id,l.producto_id,p.codigo sku,p.corto producto,l.lote,l.fecha_produccion,l.fecha_vencimiento,p.vida_util_dias,l.cantidad,
    l.actualizado_en revision,coalesce(s.cantidad_reservada,0) reservado,
    coalesce(s.cantidad_disponible,l.cantidad) disponible,
    case when c.id is not null then jsonb_build_object('id',c.id,'responsable',c.responsable,

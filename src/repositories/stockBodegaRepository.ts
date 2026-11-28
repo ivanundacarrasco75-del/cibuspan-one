@@ -7,7 +7,8 @@ export type ConfirmacionBodega = {
 }
 export type FilaStockBodega = {
   id: string; producto_id: string; sku: string; producto: string; lote: string
-  fecha_vencimiento: string; cantidad: number; revision: string; reservado: number; disponible: number
+  fecha_produccion: string; fecha_vencimiento: string; vida_util_dias: number | null
+  cantidad: number; revision: string; reservado: number; disponible: number
   ultima: { id: string; responsable: string; correo: string; fecha: string; cantidad: number; actual: boolean } | null
 }
 export type SolicitudStockBodega = {

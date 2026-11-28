@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { contextoStockBodega, guardarStockBodega, historialStockBodega, listarStockBodega, resolverStockBodega,
   type ConfirmacionBodega, type FilaStockBodega, type SolicitudStockBodega } from "../repositories/stockBodegaRepository"
 import "./stockBodegaPT.css"
+import { calcularVidaUtilFavorita, despachoFavorita, hoyEcuador } from "../utils/vidaUtilFavorita"
 
 const fecha = (s: string) => new Date(s).toLocaleString("es-EC", {timeZone: "America/Guayaquil"})
 const errorTexto = (e: unknown) => e instanceof Error ? e.message : "No se pudo completar la operación."
@@ -38,6 +39,7 @@ export default function StockBodegaPT() {
   const [pendiente, setPendiente] = useState<SolicitudStockBodega | null>(null)
   const [historial, setHistorial] = useState<{lote: FilaStockBodega; filas: ConfirmacionBodega[]; total: number; pagina: number} | null>(null)
   const [revision, setRevision] = useState(0)
+  const [preparacion, setPreparacion] = useState(hoyEcuador())
   const enCurso = useRef(false)
 
   useEffect(() => {
@@ -145,12 +147,24 @@ export default function StockBodegaPT() {
       <button disabled={ocupado}>Consultar / actualizar</button>
       <label className="bpt-checkbox"><input type="checkbox" checked={ceros} disabled={ocupado} onChange={e => {setCeros(e.target.checked); setPagina(0); refrescar()}} />Incluir lotes en cero</label>
     </form>
+    <div className="bpt-filtros">
+      <label>Preparación del pedido Favorita<input type="date" aria-label="Fecha de preparación del pedido Favorita" value={preparacion} onChange={e => setPreparacion(e.target.value)} /></label>
+      <strong>Despacho Favorita: {despachoFavorita(preparacion) ?? "Selecciona la fecha de preparación"}</strong>
+    </div>
+    <p className="bpt-ayuda">Favorita requiere al menos 80 % de vida útil restante el día del despacho, que se calcula para el día siguiente a la preparación del pedido.</p>
     <p className="bpt-ayuda">Los cambios de cantidad actualizan el inventario y el Kardex al confirmar. Completa la causa o motivo del ajuste cuando haya diferencias. Las celdas amarillas están pendientes de guardar.</p>
     {cargando ? <p role="status">Cargando stock…</p> : <div className="bpt-tabla"><table>
-      <thead><tr><th>SKU</th><th>Producto</th><th>Lote</th><th>Vencimiento</th><th>Sistema</th><th>Reservado</th><th>Conteo físico</th><th>Causa o motivo del ajuste</th><th>Confirmar</th><th>Última confirmación</th><th>Historial</th></tr></thead>
+      <thead><tr><th>SKU</th><th>Producto</th><th>Lote</th><th>Elaboración</th><th>Vencimiento</th><th>Vida útil SKU</th><th>Mínimo 80 %</th><th>Restante al despacho</th><th>Apto Favorita</th><th>Sistema</th><th>Reservado</th><th>Conteo físico</th><th>Causa o motivo del ajuste</th><th>Confirmar</th><th>Última confirmación</th><th>Historial</th></tr></thead>
       <tbody>{filas.map(f => {
         const e = ediciones[f.id] ?? {cantidad: String(f.cantidad), motivo: ""}
-        return <tr key={f.id}><td>{f.sku}</td><td>{f.producto}</td><td>{f.lote}</td><td>{f.fecha_vencimiento}</td>
+        const vida = calcularVidaUtilFavorita({vidaUtilDias: f.vida_util_dias, fechaProduccion: f.fecha_produccion,
+          fechaVencimiento: f.fecha_vencimiento, fechaPreparacion: preparacion})
+        return <tr key={f.id}><td>{f.sku}</td><td>{f.producto}</td><td>{f.lote}</td><td>{f.fecha_produccion || "—"}</td><td>{f.fecha_vencimiento}</td>
+          <td>{f.vida_util_dias ? `${f.vida_util_dias} días` : "—"}</td><td>{vida.minimoDias === null ? "—" : `${vida.minimoDias} días`}</td>
+          <td>{vida.diasRestantes === null ? "Revisar datos" : `${vida.diasRestantes} días · ${vida.porcentajeRestante?.toLocaleString("es-EC")}%`}</td>
+          <td className="bpt-aptitud"><span role="img" aria-label={`${vida.apto ? "Apto" : "No apto"} para Favorita`} className={vida.apto ? "bpt-apto" : "bpt-no-apto"}
+            title={`${vida.motivo}${vida.ultimoDespacho ? ` Último despacho que cumple: ${vida.ultimoDespacho}.` : ""}`}>{vida.apto ? "✓" : "✗"}</span>
+            {vida.diasRestantes === null && <small>{vida.motivo}</small>}</td>
           <td className="bpt-numero">{f.cantidad}</td><td className="bpt-numero">{f.reservado}</td>
           <td className={ediciones[f.id] ? "bpt-editada" : ""}><input aria-label={`Conteo físico ${f.sku} lote ${f.lote}`} inputMode="numeric" value={e.cantidad} disabled={bloqueado}
             onChange={ev => editar(f, {cantidad: ev.target.value})} onKeyDown={ev => {if (ev.key === "Enter") {ev.preventDefault(); void confirmar(f)}}} /></td>

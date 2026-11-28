@@ -27,6 +27,30 @@ dentro de la misma transacción que la auditoría. Conservan los cierres y contr
 de arranque. No se crea otro stock separado. Esta pantalla confirma lotes existentes;
 el inventario físico inicial del 1 de diciembre continúa cargándose desde Kardex.
 
+## Aptitud para despacho a Favorita
+
+La columna **Apto Favorita** muestra ✓ o ✗. Se usa la vida útil en días del catálogo
+de cada SKU y las fechas de elaboración y vencimiento de su lote. La fecha de
+preparación del pedido se puede seleccionar y comienza en el día actual de Ecuador;
+el despacho se calcula para el día calendario siguiente.
+
+Vida restante = vencimiento del lote − fecha de despacho. Es apto cuando
+`días restantes × 5 >= vida útil SKU × 4`. Exactamente 80 % sí cumple. El mínimo
+en días enteros es el redondeo hacia arriba de `vida útil × 0,8`; el porcentaje
+mostrado no se redondea hacia arriba para aparentar cumplimiento. La tabla muestra
+vida total, mínimo, días y porcentaje restante. El indicador explica su resultado
+y la última fecha de despacho que cumple al pasar el cursor.
+
+Ejemplo: elaboración 01/12, vencimiento 11/12, vida útil 10 días. Preparar el 02/12
+implica despachar el 03/12: quedan 8 días, 80 %, ✓. Preparar el 03/12 implica
+despachar el 04/12: quedan 7 días, 70 %, ✗.
+
+Vida útil ausente/cero, fechas inválidas, vencimiento anterior a elaboración o
+posterior a la vida útil del SKU se marcan ✗ con explicación para revisar. Tampoco
+se aprueba un lote que aún no estará elaborado al despachar. Cambiar la fecha de
+evaluación sólo recalcula el indicador; no modifica stock, auditoría ni pedidos.
+Este indicador corresponde al criterio de vida útil de Favorita solicitado por Iván.
+
 Si se pierde una respuesta, la copia del intento queda en el navegador, aislada
 por proyecto y usuario. **Comprobar resultado** recupera lo registrado o cierra
 el intento ausente antes de permitir corregirlo. **Reintentar el mismo conteo**
@@ -42,9 +66,12 @@ Comprobantes y auditoría tienen RLS y ningún acceso directo de los roles API.
 
 - 9 pruebas SQL de confirmación, ajuste, auditoría, reservas, revisión concurrente,
   reintento, cierre de ausencia, sesión, permisos y aislamiento de las tablas.
-- 4 pruebas de interacción de la tabla con servicios simulados: causa obligatoria,
+- 5 pruebas de interacción de la tabla con servicios simulados: causa obligatoria,
   cantidades inválidas, confirmación, respuesta perdida/recarga, recuperación y
-  conservación de otro intento abierto en otra pestaña.
+  conservación de otro intento abierto en otra pestaña y actualización de ✓/✗
+  al cambiar la fecha de preparación sin guardar movimientos.
+- 6 pruebas de vida útil: límite exacto de 80 %, día siguiente, mínimo entero,
+  fin de mes/año/bisiesto, datos incompletos, lotes vencidos y fechas inconsistentes.
 - 33 pruebas de permisos, incluida entrada de bodega y denegaciones.
 - 6 pruebas del circuito aislado usando definiciones actuales del servidor,
   incluido el ajuste real y su trigger de Kardex. SQL leído sin filas de negocio.
