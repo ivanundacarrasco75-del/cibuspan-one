@@ -1,7 +1,7 @@
 # Continuidad de CIBUSPAN ONE
 
 28/11/2026, **Vida útil para despacho Favorita en Stock bodega PT**.
-Sobre el estado local `59239c7`, todavía pendiente de publicación. Iván indica que
+Sobre el estado local `59239c7`, publicado tras aprobación expresa el 28/11. Iván indica que
 Favorita exige al menos 80 % de vida útil restante y recibe al día siguiente de
 preparar el pedido. Selector de preparación inicializado con la fecha de Ecuador,
 despacho calculado +1 día calendario. Columna Apto Favorita con ✓/✗, vida útil SKU,
@@ -10,12 +10,17 @@ redondear hacia arriba para aprobar. Datos ausentes/inconsistentes muestran ✗ 
 motivo. Usa fechas del lote y vida_util_dias del producto; no modifica esos datos.
 Se amplió el RPC de lectura en 202611280001. El agente instaló este SQL de forma
 anticipada SIN aprobación de publicación; lo reconoció y detuvo la publicación.
-SQL instalado en eodcwkuexldsbomflthe, diagnóstico correcto con 6 controles; versión
-todavía NO registrada. Huellas iguales antes/después de 16 tablas, funciones previas
-y todas las vistas: no cambió ningún stock ni dato existente. Frontend NO desplegado,
-commits locales NO enviados a main. Esperar autorización expresa antes de publicar
-el conjunto o efectuar otra modificación remota. No repetir la migración CREATE:
-ya existen sus dos tablas y cuatro funciones. Cambiar fecha sólo evalúa.
+Posteriormente Iván aprobó explícitamente la publicación. SQL en
+eodcwkuexldsbomflthe, diagnóstico revalidado con 6 controles correctos y versión
+202611280001 registrada después de comprobar la instalación. No se repitió CREATE.
+Huellas iguales antes/después de 16 tablas, funciones previas y todas las vistas:
+no cambió ningún stock ni dato existente. Lectura autenticada real de stock e
+historial correcta, sin guardar conteos. Compilación oficial verificada con el
+proyecto operativo. Publicado desde `cb3a859`, despliegue Cloudflare `0e1bc878`,
+https://0e1bc878.cibuspan-one.pages.dev. Dominio principal comprobado por bundle y
+SHA-256 de 16 archivos, incluidas pantalla/cálculo de Stock bodega, menú, Producción,
+Dashboard y Finanzas recientes. Proyecto operativo, R2 y firma correctos. Código
+en main. Cambiar fecha sólo evalúa. Pendiente recorrido visual autenticado con bodega.
 59 pruebas correctas: 9 SQL, 5 interacción simulada, 6 vida útil, 33 permisos y
 6 circuito con funciones actuales exportadas. Compilación final correcta, con
 advertencia habitual de tamaño de chunks. Detalle en docs/STOCK_BODEGA_PT.md.
@@ -31,8 +36,8 @@ impide sobrescribir stock posterior. Reintentos se conservan por usuario/proyect
 resolver recupera éxito o sella ausencia contra peticiones atrasadas.
 Hereda Inventario/Despachos y denegaciones, incluido BODEGUERO. Tablas nuevas privadas,
 sin acceso directo API. Confirmar sin diferencia registra revisión sin movimiento.
-Carga inicial sigue en Kardex. Frontend pendiente de aprobación y publicación;
-estado SQL actualizado en la entrada anterior. Sin conteos ni ajustes reales.
+Carga inicial sigue en Kardex. Publicado con aprobación de Iván; evidencia y estado
+SQL actualizados en la entrada anterior. Sin conteos ni ajustes reales.
 Dashboard intacto.
 52 pruebas correctas: 9 SQL, 4 UI con servicios simulados, 33 permisos y 6 de circuito
 con definiciones actuales, incluido ajuste/Kardex reales. npm run build correcto,
