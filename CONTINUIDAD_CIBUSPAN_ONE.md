@@ -73,7 +73,14 @@ la entrada del menú requiere alguna opción autorizada, sin ampliar permisos.
 de tamaño de chunks. Sin recorrido visual autenticado; reutiliza el diseño adaptable
 existente. Archivos: InventarioDespachosMenu.tsx, App.tsx, Layout.tsx,
 permisosAplicacion.ts, verificar_usuarios_permisos.mjs y esta guía.
-Sin SQL ni cambios de datos. Dashboard intacto. Pendiente aprobación de publicación.
+Sin SQL ni cambios de datos. Dashboard intacto. Publicación aprobada el 28/11/2026.
+Integradas las mejoras de main `8884e5a`, preservando ambas entradas de continuidad.
+32 pruebas de permisos y build oficial correctos después de integrar. Publicado
+desde `de1ee20`, despliegue Cloudflare `93f3871b`,
+https://93f3871b.cibuspan-one.pages.dev. Dominio principal comprobado por bundle
+esperado y SHA-256 de 14 archivos, incluidos menú nuevo, Producción, estilos,
+Dashboard y pantallas recientes de Finanzas. Proyecto operativo, R2 y firma
+comprobados. Código en main; abrir de nuevo la app para cargar el menú actualizado.
 
 27/11/2026, **Preparación del arranque de Producción y Despachos del 01/12**.
 Sobre main `57ee87e`, en árbol aislado codex/arranque-pt. Iván cargará el físico real
