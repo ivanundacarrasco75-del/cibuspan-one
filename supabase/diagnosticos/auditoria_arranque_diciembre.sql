@@ -8,7 +8,7 @@ with nombres(nombre) as (values
  ('ped_solicitudes_registro'),('pro_solicitudes_registro'),('pro_consumos_detalle'),
  ('log_solicitudes_operacion'),('res_solicitudes_operacion'),('ed_solicitudes_despacho'),
  ('stock_disponible_lotes'),('stock_semielaborados'),('stock_semielaborados_resumen'),
- ('cm_pedidos'),('cm_detalles_demanda')
+ ('cm_pedidos'),('cm_detalles_demanda'),('ajustes_inventario')
 ), objetos as (
  select c.* from pg_class c join pg_namespace n on n.oid=c.relnamespace
  join nombres x on x.nombre=c.relname where n.nspname='public'
@@ -16,7 +16,7 @@ with nombres(nombre) as (values
  select p.* from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  where n.nspname='public' and p.prokind='f' and (
   p.proname ~ '^(inv_|app_|ped_|pro_|log_|res_|ed_)'
-  or p.proname in ('registrar_pedido_seguro','resolver_registro_pedido','registrar_produccion_segura',
+  or p.proname in ('ajustar_inventario_lote','registrar_pedido_seguro','resolver_registro_pedido','registrar_produccion_segura',
    'resolver_registro_produccion','registrar_produccion_completa','editar_produccion_completa',
    'obtener_produccion_sugerida','obtener_produccion_sugerida_periodo','reservar_pedido_fefo_parcial',
    'confirmar_despacho_parcial_fefo','liberar_reserva_fefo','activar_control_conciliacion_despacho',

@@ -18,7 +18,8 @@ export const PANTALLA_MENU_FINANZAS = "Pagos y Finanzas · Resumen"
 export const PANTALLA_MENU_PRODUCCION = "Producción · Resumen"
 export const PANTALLA_MENU_COMERCIAL = "Comercial · Menú"
 export const PANTALLA_MENU_INVENTARIO = "Inventario y Despachos · Menú"
-export const PANTALLAS_MENU_INVENTARIO = ["Resumen", "Inventario", "Kardex", "Preparación", "Despachos", "Documentos", "Historial", "Análisis"].map(nombre => `Inventario y Despachos · ${nombre}`)
+export const PANTALLA_STOCK_BODEGA_PT = "Inventario y Despachos · Stock bodega producto terminado"
+export const PANTALLAS_MENU_INVENTARIO = [PANTALLA_STOCK_BODEGA_PT, ...["Resumen", "Inventario", "Kardex", "Preparación", "Despachos", "Documentos", "Historial", "Análisis"].map(nombre => `Inventario y Despachos · ${nombre}`)]
 export const PANTALLAS_MENU_COMERCIAL = ["Pedidos", "Ventas", "Devoluciones", "Descuentos", "Visitas y rotación", "Visitas diarias", "Revisión de datos", "KPI KAM"].map(nombre => `Comercial · ${nombre}`)
 export const PANTALLA_CUENTAS_POR_PAGAR = "Pagos y Finanzas · Cuentas por Pagar"
 export const PANTALLA_PAGOS_SEMANALES = "Pagos y Finanzas · Pagos semanales"
@@ -29,7 +30,7 @@ export const PANTALLAS_DOCUMENTOS_COMPRAS = [PANTALLA_FACTURAS_SRI, PANTALLA_NOT
 const grupos: Array<[string, string[]]> = [
   ["Dashboard", ["Dashboard · SKU", "Dashboard · Comercial", "Dashboard · Costos y gastos", "Dashboard · Devoluciones", "Dashboard · Rentabilidad", "Comercial · Análisis"]],
   ["Pedidos", ["Comercial · Pedidos", "Producción · Pedidos"]],
-  ["Inventario", ["Inventario y Despachos · Resumen", "Inventario y Despachos · Inventario", "Inventario y Despachos · Kardex"]],
+  ["Inventario", [PANTALLA_STOCK_BODEGA_PT, "Inventario y Despachos · Resumen", "Inventario y Despachos · Inventario", "Inventario y Despachos · Kardex"]],
   ["Producción", ["Producción · Resumen", "Producción · Planificación", "Producción · Producción", "Producción · Historial"]],
   ["Preformulación", ["Producción · Fórmulas"]],
   ["Semielaborados", ["Producción · Semielaborados", "Producción · Etiquetado"]],
@@ -60,6 +61,8 @@ export function puedeAbrirPantalla(
 ): boolean {
   const ruta = ALIASES_PERMISOS[pantalla] ?? pantalla
   if (ruta === "Casa Masa" || ruta.startsWith("Casa Masa ·")) return false
+  if (ruta === PANTALLA_STOCK_BODEGA_PT) return !denegadas.includes(ruta) &&
+    ["Inventario y Despachos · Inventario", "Inventario y Despachos · Despachos"].some(hijo => puedeAbrirPantalla(hijo, rol, permitidas, denegadas))
   if (ruta === PANTALLA_MENU_COMERCIAL) return !denegadas.includes(ruta) && PANTALLAS_MENU_COMERCIAL.some(hijo => puedeAbrirPantalla(hijo, rol, permitidas, denegadas))
   if (ruta === PANTALLA_MENU_INVENTARIO) return !denegadas.includes(ruta) && PANTALLAS_MENU_INVENTARIO.some(hijo => puedeAbrirPantalla(hijo, rol, permitidas, denegadas))
   if (ruta === "Administración · Usuarios y Permisos") return rol === "ADMINISTRADOR"

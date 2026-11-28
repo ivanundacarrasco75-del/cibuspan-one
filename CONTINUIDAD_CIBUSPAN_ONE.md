@@ -1,5 +1,25 @@
 # Continuidad de CIBUSPAN ONE
 
+28/11/2026, **Stock bodega producto terminado por SKU/lote**.
+Sobre main `ad5e6f9`. Iván solicita tarjeta y tabla tipo Excel para confirmar stock
+con responsable/hora de cada cambio; confirmó campo Causa o motivo del ajuste.
+Nueva tarjeta y pantalla con cantidad editable, causa obligatoria al cambiar,
+confirmación con Enter/botón, historial por lote y cantidades reservadas protegidas.
+Auditoría guarda valores anteriores/nuevos, perfil, hora del servidor y ajuste.
+RPC transaccional reutiliza ajustar_inventario_lote y su Kardex; revisión optimista
+impide sobrescribir stock posterior. Reintentos se conservan por usuario/proyecto;
+resolver recupera éxito o sella ausencia contra peticiones atrasadas.
+Hereda Inventario/Despachos y denegaciones, incluido BODEGUERO. Tablas nuevas privadas,
+sin acceso directo API. Confirmar sin diferencia registra revisión sin movimiento.
+Carga inicial sigue en Kardex. Pendiente aprobación: SQL NO instalado/registrado,
+código NO publicado. Sin conteos ni ajustes reales. Dashboard intacto.
+52 pruebas correctas: 9 SQL, 4 UI con servicios simulados, 33 permisos y 6 de circuito
+con definiciones actuales, incluido ajuste/Kardex reales. npm run build correcto,
+con advertencia habitual de tamaño de chunks. Falta recorrido visual
+autenticado de bodega. Detalle y proceso de instalación en docs/STOCK_BODEGA_PT.md.
+Consulta real confirma las dos fórmulas pendientes: BLANCO SANTA 7861169097071 y
+SANDUCHERO BLANCO SANTA 7861169008206. No se han retirado esos productos.
+
 27/11/2026, **Depósitos recientes y selección al filtrar facturas**.
 Sobre main `723fd0a`. Iván informa que no aparecen los últimos depósitos para
 conciliar. Consulta real de solo lectura confirma importación del estado (2).xlsx:

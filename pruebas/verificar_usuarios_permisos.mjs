@@ -14,6 +14,16 @@ const root = new URL('../', import.meta.url)
 const leer = (path) => fs.readFileSync(new URL(path, root), 'utf8')
 const compilar = (source) => ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText
 
+test('Stock bodega PT permite al bodeguero operar con Inventario o Despachos y conserva denegaciones', () => {
+  const ruta = utilPermisos.PANTALLA_STOCK_BODEGA_PT
+  assert.equal(puedeAbrirPantalla(ruta, 'BODEGUERO', ['Inventario']), true)
+  assert.equal(puedeAbrirPantalla(ruta, 'BODEGUERO', ['Inventario y Despachos · Inventario']), true)
+  assert.equal(puedeAbrirPantalla(ruta, 'BODEGUERO', ['Inventario'], ['Inventario y Despachos · Inventario']), false)
+  assert.equal(puedeAbrirPantalla(ruta, 'BODEGUERO', ['Despachos']), true)
+  assert.equal(puedeAbrirPantalla(ruta, 'BODEGUERO', ['Despachos'], [ruta]), false)
+  assert.equal(puedeAbrirPantalla(ruta, 'BODEGUERO', ['Inventario', 'Despachos'], ['Inventario y Despachos · Inventario','Inventario y Despachos · Despachos']), false)
+})
+
 test('El menú de Inventario y Despachos permite acceso con una opción autorizada sin ampliar permisos', () => {
   const menu = utilPermisos.PANTALLA_MENU_INVENTARIO
   for (const permiso of ['Inventario', 'Despachos', 'Historial despachos', 'Documentos', 'Reportes', 'Inventario y Despachos · Kardex']) {

@@ -1,0 +1,66 @@
+# Stock bodega producto terminado
+
+Preparado el 28/11/2026 sobre main `ad5e6f9`. Pendiente de aprobación para publicar
+e instalar únicamente `202611280001_stock_bodega_pt.sql`.
+
+## Uso
+
+En Inventario y Despachos, abrir **STOCK BODEGA PRODUCTO TERMINADO**. La tabla
+muestra SKU, producto, lote, vencimiento, cantidad del sistema, reservado y conteo
+físico. Buscar por SKU/producto/lote; lotes en cero se incluyen a petición.
+La paginación muestra 100 lotes por página y el total completo.
+
+Escribir el conteo físico y confirmar con Enter o el botón de la fila. Las celdas
+amarillas todavía no están guardadas. Si cambia la cantidad, es obligatorio
+completar **Causa o motivo del ajuste**. Se admite cero; no cantidades negativas,
+fracciones ni un saldo inferior al reservado. Confirmar sin diferencia registra
+la revisión de bodega y no crea movimiento de inventario.
+
+Cada confirmación conserva usuario, nombre y correo del perfil activo, fecha y
+hora del servidor, cantidad anterior, nueva, causa y referencia del ajuste.
+El historial del lote muestra esos datos, incluida la diferencia. Una cantidad
+que tenga movimientos posteriores a su última confirmación aparece por revisar.
+El nombre/correo conservados no se modifican al cambiar después el perfil.
+
+Las diferencias usan `ajustar_inventario_lote` y el observador de Kardex existentes,
+dentro de la misma transacción que la auditoría. Conservan los cierres y controles
+de arranque. No se crea otro stock separado. Esta pantalla confirma lotes existentes;
+el inventario físico inicial del 1 de diciembre continúa cargándose desde Kardex.
+
+Si se pierde una respuesta, la copia del intento queda en el navegador, aislada
+por proyecto y usuario. **Comprobar resultado** recupera lo registrado o cierra
+el intento ausente antes de permitir corregirlo. **Reintentar el mismo conteo**
+conserva la clave y los datos; no duplica ajustes ni auditoría. No borrar a mano la
+copia para resolver una operación incierta. Un stock modificado desde la carga de
+la tabla se rechaza para revisarlo, sin sobrescribir el movimiento posterior.
+
+La tarjeta hereda acceso existente de Inventario o Despachos, incluido BODEGUERO,
+sin crear un permiso nuevo. El servidor verifica módulo, sesión y perfil activo.
+Comprobantes y auditoría tienen RLS y ningún acceso directo de los roles API.
+
+## Verificación
+
+- 9 pruebas SQL de confirmación, ajuste, auditoría, reservas, revisión concurrente,
+  reintento, cierre de ausencia, sesión, permisos y aislamiento de las tablas.
+- 4 pruebas de interacción de la tabla con servicios simulados: causa obligatoria,
+  cantidades inválidas, confirmación, respuesta perdida/recarga, recuperación y
+  conservación de otro intento abierto en otra pestaña.
+- 33 pruebas de permisos, incluida entrada de bodega y denegaciones.
+- 6 pruebas del circuito aislado usando definiciones actuales del servidor,
+  incluido el ajuste real y su trigger de Kardex. SQL leído sin filas de negocio.
+- npm run build correcto, con advertencia habitual de tamaño de chunks.
+
+El ensayo SQL con esquema mínimo modela el ajuste existente; el segundo ensayo
+ejecuta su cuerpo exportado real. No se hicieron conteos ni ajustes en producción.
+Pendiente recorrido visual autenticado con bodega. La tabla tiene desplazamiento
+horizontal en móvil y encabezado fijo. No se requiere desplegar funciones Edge.
+
+Tras aprobación: revisar historial remoto; aplicar sólo el SQL nuevo; exigir
+`verificar_stock_bodega_pt.sql` correcto y registrar únicamente su versión después
+del éxito. Publicar SQL y frontend juntos. No ejecutar todo el historial con db push.
+
+## Fórmulas pendientes
+
+Consulta real de sólo lectura del 28/11/2026: siguen sin fórmula vigente vinculada
+**BLANCO SANTA** (`7861169097071`) y **SANDUCHERO BLANCO SANTA** (`7861169008206`).
+No se desactivaron productos ni se modificaron recetas.

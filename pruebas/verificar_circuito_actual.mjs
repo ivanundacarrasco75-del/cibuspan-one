@@ -115,5 +115,20 @@ test('Circuito aislado con funciones actuales: pedido, plan, consumo y despacho'
       assert.equal(p.estado,'DESPACHADO')
       assert.equal(Number((await db.query('select unidades_despachadas n from pedido_detalles where id=$1',[detalle])).rows[0].n),30)
     })
+    if (process.env.CIBUSPAN_PROBAR_STOCK_BODEGA === '1') {
+      await db.exec(await readFile(new URL('../supabase/migrations/202611280001_stock_bodega_pt.sql',import.meta.url),'utf8'))
+      const l=(await db.query('select id,cantidad,actualizado_en::text revision from inventario_lotes')).rows[0]
+      await t.test('Stock bodega usa el ajuste instalado y su trigger real de Kardex; el reintento conserva la auditoría',async()=>{
+        const args=[id(105),id(1),l.id,l.cantidad,l.revision,15,'Diferencia de conteo físico']
+        const a=await rpc('select bpt_guardar($1,$2,$3,$4,$5,$6,$7) r',args)
+        const b=await rpc('select bpt_guardar($1,$2,$3,$4,$5,$6,$7) r',args)
+        assert.deepEqual(a,b);assert.equal(await pt(),15);assert.equal(await mp(),80)
+        const ajuste=(await db.query('select cantidad_anterior,cantidad_nueva from ajustes_inventario where id=$1',[a.ajuste_id])).rows[0]
+        assert.deepEqual(ajuste,{cantidad_anterior:20,cantidad_nueva:15})
+        const mov=(await db.query("select cantidad,clase,documento,creado_por from inv_kardex_movimientos where documento=$1",['Stock bodega PT '+id(105)])).rows
+        assert.equal(mov.length,1);assert.equal(Number(mov[0].cantidad),-5);assert.equal(mov[0].clase,'CONTEO');assert.equal(mov[0].creado_por,id(1))
+        assert.equal((await rpc("select bpt_listar('ENSAYO',false,0) r")).filas[0].ultima.actual,true)
+      })
+    }
   } finally {await db.close()}
 })

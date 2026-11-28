@@ -1,0 +1,26 @@
+.bpt-pagina { padding: 24px; color: #071342; }
+.bpt-pagina h1 { font-size: 25px; margin: 0 0 10px; }
+.bpt-pagina button { border: 1px solid #b9c7db; border-radius: 5px; background: white; color: #071342; padding: 7px 11px; cursor: pointer; }
+.bpt-pagina button:disabled { opacity: .55; cursor: default; }
+.bpt-filtros { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; margin: 20px 0; }
+.bpt-filtros label { display: grid; gap: 6px; }
+.bpt-filtros input:not([type=checkbox]) { padding: 8px; border: 1px solid #b9c7db; border-radius: 4px; min-width: 240px; }
+.bpt-filtros .bpt-checkbox { display: flex; align-items: center; padding: 7px 0; }
+.bpt-tabla { overflow: auto; max-height: 65vh; border: 1px solid #b9c7db; background: white; }
+.bpt-tabla table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.bpt-tabla th { position: sticky; top: 0; background: #e7edf5; z-index: 1; text-align: left; white-space: nowrap; }
+.bpt-tabla td, .bpt-tabla th { padding: 7px 9px; border-right: 1px solid #d7dfea; border-bottom: 1px solid #d7dfea; }
+.bpt-tabla tbody tr:nth-child(even) { background: #f7f9fc; }
+.bpt-tabla td input { box-sizing: border-box; width: 100%; min-width: 88px; padding: 8px; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; }
+.bpt-tabla td input:focus { outline: 2px solid #008e83; background: white; }
+.bpt-tabla td.bpt-editada { background: #fff2bd; }
+.bpt-tabla small { display: block; min-width: 160px; margin-top: 3px; color: #59657b; }
+.bpt-numero { text-align: right; font-variant-numeric: tabular-nums; }
+.bpt-paginacion { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
+.bpt-historial { margin-top: 25px; }
+.bpt-ayuda { color: #59657b; font-size: 13px; }
+.bpt-error, .bpt-exito, .bpt-pendiente { padding: 12px; border-radius: 6px; margin: 12px 0; }
+.bpt-error { color: #8f1725; background: #fff0f0; }
+.bpt-exito { background: #e4f8ef; color: #12523b; }
+.bpt-pendiente { background: #fff2cf; color: #604200; }
+@media(max-width: 600px) { .bpt-pagina { padding: 14px; } .bpt-pagina h1 { font-size: 22px; } }
