@@ -1,7 +1,11 @@
 # Producción de micros
 
-Preparado el 29/11/2026 sobre main `e246d74`. Iván autorizó publicar la tarjeta.
-Instalación/despliegue en curso; consultar el estado final en la guía de continuidad.
+Publicado el 29/11/2026 con autorización expresa de Iván, sobre main `e246d74`.
+Fuente `32622c8`, despliegue `545e19bd`. SQL 202611280002 instalado y registrado
+tras nueve controles correctos. Lectura autenticada del catálogo, todas sus recetas
+y el historial correcta. Huellas de 16 tablas, funciones previas y todas las vistas
+iguales antes/después. Dominio principal verificado por SHA-256 de 17 archivos;
+proyecto operativo, R2 y firma correctos. Sin fabricaciones de prueba en la base real.
 
 En **Producción → Producción de micros** se elige un micro y su versión vigente,
 se indica la cantidad de micros y se pulsa **Calcular ingredientes**. Un micro
@@ -50,7 +54,6 @@ MP actuales exportados: fabricar mezcla descuenta ingredientes; fabricar pan des
 descuenta sólo esa mezcla. Los datos de fórmula del circuito son de ensayo.
 Sin fabricaciones de prueba en la base real; pendiente recorrido visual autenticado.
 
-Instalar únicamente `202611280002_produccion_micros.sql`, tras revisar historial.
-Exigir `verificar_produccion_micros.sql` correcto y registrar sólo la versión nueva
-después del éxito. No ejecutar db push del historial completo. Publicar frontend
-con SQL; no hace falta desplegar funciones Edge.
+Instalación completada: no repetir el SQL CREATE ni ejecutar db push del historial
+completo. El diagnóstico de sólo metadatos `verificar_produccion_micros.sql` permite
+comprobar el estado. No se desplegaron funciones Edge.

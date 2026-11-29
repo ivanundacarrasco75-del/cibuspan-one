@@ -13,8 +13,14 @@ Nueva propuesta de consumo de pan usa ese UUID sin volver a desglosar ingredient
 comparaciones históricas y consumos ya declarados conservados. Permiso de Producción
 y denegaciones; tres tablas privadas con RLS. Sin cambios en Dashboard o costeo.
 56 pruebas correctas: 10 SQL, 3 UI simulada, 2 vínculo, 34 permisos y 7 de circuito
-aislado con validadores MP actuales. Compilación oficial correcta. SQL 202611280002 pendiente de instalación y
-registro; despliegue en curso tras aprobación. No se hicieron producciones reales.
+aislado con validadores MP actuales. Compilación oficial correcta. Instalada únicamente
+202611280002 y registrada tras el éxito: 9 controles correctos. Todas las recetas
+del catálogo y el historial verificados con rol authenticated, sin fabricar micros.
+Huellas antes/después iguales de 16 tablas, funciones previas y todas las vistas.
+Publicado desde `32622c8`, despliegue Cloudflare `545e19bd`,
+https://545e19bd.cibuspan-one.pages.dev. Dominio principal comprobado por bundle y
+SHA-256 de 17 archivos, incluidos Micros, Producción, Fórmulas, Stock PT y Dashboard.
+Proyecto operativo, R2 y firma correctos. Código en main. No se hicieron producciones reales.
 Detalle y límites en docs/PRODUCCION_MICROS.md. Falta recorrido visual autenticado.
 
 28/11/2026, **Vida útil para despacho Favorita en Stock bodega PT**.
