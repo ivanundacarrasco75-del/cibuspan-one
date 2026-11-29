@@ -14,6 +14,15 @@ const root = new URL('../', import.meta.url)
 const leer = (path) => fs.readFileSync(new URL(path, root), 'utf8')
 const compilar = (source) => ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText
 
+test('Producción de micros hereda producción y conserva denegaciones',()=>{
+ const ruta=utilPermisos.PANTALLA_PRODUCCION_MICROS
+ assert.equal(puedeAbrirPantalla(ruta,'GERENTE_OPERACIONES',['Producción']),true)
+ assert.equal(puedeAbrirPantalla(ruta,'GERENTE_OPERACIONES',['Producción · Producción']),true)
+ assert.equal(puedeAbrirPantalla(ruta,'BODEGUERO',['Inventario']),false)
+ assert.equal(puedeAbrirPantalla(ruta,'GERENTE_OPERACIONES',['Producción'],['Producción · Producción']),false)
+ assert.equal(puedeAbrirPantalla(ruta,'GERENTE_OPERACIONES',['Producción'],[ruta]),false)
+})
+
 test('Stock bodega PT permite al bodeguero operar con Inventario o Despachos y conserva denegaciones', () => {
   const ruta = utilPermisos.PANTALLA_STOCK_BODEGA_PT
   assert.equal(puedeAbrirPantalla(ruta, 'BODEGUERO', ['Inventario']), true)

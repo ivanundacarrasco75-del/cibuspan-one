@@ -1,6 +1,7 @@
 import { supabase } from "../lib/supabase"
 import { codigoMateriaOp, nombreMicroOp, type ComponenteReferenciaOp, type ReferenciaRecetaOp } from "../utils/comparacionConsumosOp"
 import type { OrdenProduccionImportar } from "../utils/ordenesProduccionExcel"
+import { vinculosProduccionMicros } from "./produccionMicrosRepository"
 
 type Registro = Record<string, unknown>
 async function leer(tabla: string, orden: string[], filtro?: [string, string | boolean]) {
@@ -17,7 +18,8 @@ async function leer(tabla: string, orden: string[], filtro?: [string, string | b
 }
 const txt = (valor: unknown) => String(valor ?? "").trim()
 
-export async function obtenerReferenciasConsumoOp(ordenes: Pick<OrdenProduccionImportar, "producto_codigo" | "producto_nombre" | "tipo_orden">[]): Promise<ReferenciaRecetaOp[]> {
+export async function obtenerReferenciasConsumoOp(ordenes: Pick<OrdenProduccionImportar, "producto_codigo" | "producto_nombre" | "tipo_orden">[], usarVinculosMicros = false): Promise<ReferenciaRecetaOp[]> {
+  const vinculos = usarVinculosMicros ? await vinculosProduccionMicros() : []
   const [productos, materias, relaciones, formulas, versiones, finales, micros, empaques] = await Promise.all([
     leer("productos", ["id"]), leer("materias_primas", ["id"]),
     leer("fm_formula_productos", ["formula_id", "producto_id"], ["activo", true]),
@@ -65,6 +67,12 @@ export async function obtenerReferenciasConsumoOp(ordenes: Pick<OrdenProduccionI
           if (fila.cantidad_batch_kg == null) { advertencias.push(`Cantidad no calculada para ${txt(fila.componente_nombre)}.`); continue }
           const cantidad = Number(fila.cantidad_batch_kg) / unidades
           if (fila.tipo_componente === "MICRO") {
+            const vinculo = vinculos.find(v => v.micro_id === txt(fila.micro_id))
+            if (vinculo) {
+              if (porId.get(vinculo.articulo_id)?.activo !== true) advertencias.push("El artículo vinculado al micro está inactivo; revisa el consumo.")
+              else agregarMateria(vinculo.articulo_id, cantidad)
+              continue
+            }
             const nombre = txt(fila.componente_nombre), clave = nombreMicroOp(nombre)
             // Solo coincidencia inequívoca de nombre de mezcla; sin crear aliases.
             const candidatasMp = materias.filter((materia) => /^MICRO\b/i.test(txt(materia.nombre)) && nombreMicroOp(txt(materia.nombre)) === clave)

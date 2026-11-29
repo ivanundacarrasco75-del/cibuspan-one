@@ -130,5 +130,36 @@ test('Circuito aislado con funciones actuales: pedido, plan, consumo y despacho'
         assert.equal((await rpc("select bpt_listar('ENSAYO',false,0) r")).filas[0].ultima.actual,true)
       })
     }
+    if (process.env.CIBUSPAN_PROBAR_MICROS === '1') {
+      await db.exec(`create table fm_formulas(id uuid primary key,nombre text,activo boolean);
+        create table fm_micros(id uuid primary key,nombre text,activo boolean);
+        create table fm_formula_versiones(id uuid primary key,formula_id uuid,numero_version integer,estado text,actualizado_en timestamptz default now(),vigente_desde date);
+        create table ensayo_componentes_micro(formula_id uuid,formula_version_id uuid,micro_id uuid,materia_prima_id uuid,cantidad_batch_kg numeric,destino_tipo text);
+        create view fm_vw_preformulacion_calculada as select c.*,v.numero_version,v.estado,f.nombre formula_nombre
+          from ensayo_componentes_micro c join fm_formula_versiones v on v.id=c.formula_version_id join fm_formulas f on f.id=c.formula_id;
+        insert into fm_formulas values('${id(200)}','Pan con micro',true);
+        insert into fm_micros values('${id(201)}','MICRO ENSAYO',true);
+        insert into fm_formula_versiones(id,formula_id,numero_version,estado) values('${id(202)}','${id(200)}',1,'VIGENTE');
+        insert into ensayo_componentes_micro values('${id(200)}','${id(202)}','${id(201)}','${id(11)}',0.1,'MICRO'),('${id(200)}','${id(202)}','${id(201)}','${id(13)}',0.002,'MICRO');
+        insert into materias_primas(id,codigo,nombre,unidad_base,activo) values('${id(12)}','M-ENSAYO','MICRO ENSAYO','KG',true),('${id(13)}','SAL-ENSAYO','Sal ensayo','G',true);
+        insert into inv_kardex_movimientos(tipo,articulo_id,fecha,clase,cantidad,motivo,responsable) values
+          ('MATERIA_PRIMA','${id(12)}',current_date-1,'SALDO_INICIAL',0,'Base de ensayo','Ensayo'),
+          ('MATERIA_PRIMA','${id(13)}',current_date-1,'SALDO_INICIAL',1000,'Base de ensayo','Ensayo');`)
+      await db.exec(await readFile(new URL('../supabase/migrations/202611280002_produccion_micros.sql',import.meta.url),'utf8'))
+      const saldoMaterial=async idMaterial=>Number((await db.query("select sum(cantidad) n from inv_kardex_movimientos where tipo='MATERIA_PRIMA' and articulo_id=$1",[idMaterial])).rows[0].n)
+      await t.test('Fabricar micros usa el validador MP instalado; fabricar pan consume la mezcla sin repetir sus ingredientes',async()=>{
+        const p=await rpc('select pm_prever($1,$2,10) r',[id(202),id(201)])
+        const d={micro_id:id(201),version_id:id(202),revision:p.revision,cantidad_micros:10,peso_kg:p.peso_kg,
+          articulo_id:id(12),fecha:hoy,lote:'MIC-ENSAYO',observaciones:'',confirmado:true,consumos:p.consumos.map(l=>({id:l.id,cantidad:l.cantidad}))}
+        const a=await rpc('select pm_guardar($1,$2,$3::jsonb) r',[id(203),id(1),JSON.stringify(d)])
+        assert.equal((await rpc('select pm_guardar($1,$2,$3::jsonb) r',[id(203),id(1),JSON.stringify(d)])).id,a.id)
+        assert.equal(await saldoMaterial(id(11)),79);assert.equal(await saldoMaterial(id(13)),980);assert.equal(await saldoMaterial(id(12)),1.02)
+        const antes=await pt(),pan=structuredClone(fabricacion);pan[0].lote='PAN-CON-MICRO'
+        pan[0].consumo_mp.lineas=[{materiaPrimaId:id(12),unidad:'KG',cantidad:0.51}]
+        await rpc('select registrar_produccion_segura($1,$2,$3::jsonb,$4) r',[id(204),hoy,JSON.stringify(pan),id(1)])
+        assert.equal(await pt(),antes+50);assert.equal(await saldoMaterial(id(12)),0.51)
+        assert.equal(await saldoMaterial(id(11)),79);assert.equal(await saldoMaterial(id(13)),980)
+      })
+    }
   } finally {await db.close()}
 })

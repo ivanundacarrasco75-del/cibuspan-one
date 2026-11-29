@@ -22,7 +22,7 @@ export default function ConsumosProduccion({ registros, esSemi, cambiar }: {
       try {
         const [catalogo, recetas] = await Promise.allSettled([
           catalogoKardex(),
-          obtenerReferenciasConsumoOp(actual.current.registros.map(r => ({ producto_codigo: r.producto.codigo, producto_nombre: r.producto.corto, tipo_orden: "SKU" }))),
+          obtenerReferenciasConsumoOp(actual.current.registros.map(r => ({ producto_codigo: r.producto.codigo, producto_nombre: r.producto.corto, tipo_orden: "SKU" })), true),
         ])
         if (!activo) return
         if (catalogo.status === "rejected") throw catalogo.reason

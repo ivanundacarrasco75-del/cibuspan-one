@@ -16,7 +16,7 @@ import {
   PANTALLA_ANTICIPOS, PANTALLA_RETENCIONES, PANTALLA_RETENCIONES_COMPRAS,
   PANTALLA_REPORTES_FINANZAS,
   PANTALLA_PRESTAMOS, PANTALLA_IMPUESTOS, PANTALLA_CXC, PANTALLA_COBROS,
-  PANTALLA_MENU_COMERCIAL, PANTALLA_MENU_INVENTARIO, PANTALLA_STOCK_BODEGA_PT,
+  PANTALLA_MENU_COMERCIAL, PANTALLA_MENU_INVENTARIO, PANTALLA_STOCK_BODEGA_PT, PANTALLA_PRODUCCION_MICROS,
 } from "./utils/permisosAplicacion"
 
 // V12.11: cada módulo se descarga solo cuando el usuario lo abre.
@@ -31,6 +31,7 @@ const CobrosConciliacion = lazy(() => import("./pages/CobrosConciliacion"))
 const Impuestos = lazy(() => import("./pages/Impuestos"))
 const Prestamos = lazy(() => import("./pages/Prestamos"))
 const ProduccionResumen = lazy(() => import("./pages/ProduccionResumen"))
+const ProduccionMicros = lazy(() => import("./pages/ProduccionMicros"))
 const ComercialMenu = lazy(() => import("./pages/ComercialMenu"))
 const InventarioDespachosMenu = lazy(() => import("./pages/InventarioDespachosMenu"))
 const StockBodegaPT = lazy(() => import("./pages/StockBodegaPT"))
@@ -441,6 +442,9 @@ function App() {
 
       case "Producción · Resumen":
         return <ProduccionResumen puedeAcceder={puedeAcceder} cambiarPantalla={setPantalla} />
+
+      case PANTALLA_PRODUCCION_MICROS:
+        return <ProduccionMicros />
 
       case "Producción · Planificación":
       case "Producción · Producción":

@@ -1,5 +1,22 @@
 # Continuidad de CIBUSPAN ONE
 
+29/11/2026, **Producción de micros con consumos y entrada de mezcla**.
+Sobre main `e246d74`. Iván solicita otra tarjeta de Producción para registrar micros
+y autoriza publicarla. Nueva Producción de micros: receta vigente, cantidad,
+ingredientes propuestos editables, peso real KG, fecha/lote, observaciones de
+diferencias y confirmación. Primer registro vincula explícitamente micro a artículo
+MICRO KG/G; siguientes usan ese vínculo. Registro atómico de salidas/entrada,
+comprobante y vínculo; reintentos recuperables por actor/proyecto sin duplicación,
+con cierre de ausencias contra envíos atrasados. Historial con receta/versión y
+responsable/hora congelados. Ingredientes/mezcla requieren saldo inicial y cierres.
+Nueva propuesta de consumo de pan usa ese UUID sin volver a desglosar ingredientes;
+comparaciones históricas y consumos ya declarados conservados. Permiso de Producción
+y denegaciones; tres tablas privadas con RLS. Sin cambios en Dashboard o costeo.
+56 pruebas correctas: 10 SQL, 3 UI simulada, 2 vínculo, 34 permisos y 7 de circuito
+aislado con validadores MP actuales. Compilación oficial correcta. SQL 202611280002 pendiente de instalación y
+registro; despliegue en curso tras aprobación. No se hicieron producciones reales.
+Detalle y límites en docs/PRODUCCION_MICROS.md. Falta recorrido visual autenticado.
+
 28/11/2026, **Vida útil para despacho Favorita en Stock bodega PT**.
 Sobre el estado local `59239c7`, publicado tras aprobación expresa el 28/11. Iván indica que
 Favorita exige al menos 80 % de vida útil restante y recibe al día siguiente de

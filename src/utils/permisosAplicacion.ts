@@ -16,6 +16,7 @@ export const PANTALLA_NOTAS_VENTA = "Compras · Notas de venta"
 export const PANTALLA_NO_DEDUCIBLES = "Compras · Gastos no deducibles"
 export const PANTALLA_MENU_FINANZAS = "Pagos y Finanzas · Resumen"
 export const PANTALLA_MENU_PRODUCCION = "Producción · Resumen"
+export const PANTALLA_PRODUCCION_MICROS = "Producción · Micros"
 export const PANTALLA_MENU_COMERCIAL = "Comercial · Menú"
 export const PANTALLA_MENU_INVENTARIO = "Inventario y Despachos · Menú"
 export const PANTALLA_STOCK_BODEGA_PT = "Inventario y Despachos · Stock bodega producto terminado"
@@ -31,7 +32,7 @@ const grupos: Array<[string, string[]]> = [
   ["Dashboard", ["Dashboard · SKU", "Dashboard · Comercial", "Dashboard · Costos y gastos", "Dashboard · Devoluciones", "Dashboard · Rentabilidad", "Comercial · Análisis"]],
   ["Pedidos", ["Comercial · Pedidos", "Producción · Pedidos"]],
   ["Inventario", [PANTALLA_STOCK_BODEGA_PT, "Inventario y Despachos · Resumen", "Inventario y Despachos · Inventario", "Inventario y Despachos · Kardex"]],
-  ["Producción", ["Producción · Resumen", "Producción · Planificación", "Producción · Producción", "Producción · Historial"]],
+  ["Producción", [PANTALLA_PRODUCCION_MICROS, "Producción · Resumen", "Producción · Planificación", "Producción · Producción", "Producción · Historial"]],
   ["Preformulación", ["Producción · Fórmulas"]],
   ["Semielaborados", ["Producción · Semielaborados", "Producción · Etiquetado"]],
   ["Despachos", ["Inventario y Despachos · Preparación", "Inventario y Despachos · Despachos"]],
@@ -61,6 +62,7 @@ export function puedeAbrirPantalla(
 ): boolean {
   const ruta = ALIASES_PERMISOS[pantalla] ?? pantalla
   if (ruta === "Casa Masa" || ruta.startsWith("Casa Masa ·")) return false
+  if (ruta === PANTALLA_PRODUCCION_MICROS) return !denegadas.includes(ruta) && puedeAbrirPantalla("Producción · Producción",rol,permitidas,denegadas)
   if (ruta === PANTALLA_STOCK_BODEGA_PT) return !denegadas.includes(ruta) &&
     ["Inventario y Despachos · Inventario", "Inventario y Despachos · Despachos"].some(hijo => puedeAbrirPantalla(hijo, rol, permitidas, denegadas))
   if (ruta === PANTALLA_MENU_COMERCIAL) return !denegadas.includes(ruta) && PANTALLAS_MENU_COMERCIAL.some(hijo => puedeAbrirPantalla(hijo, rol, permitidas, denegadas))
