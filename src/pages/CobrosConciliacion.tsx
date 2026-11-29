@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { TablaCobros, VentanaCobros } from "../components/TablasCobros"
 import DocumentosPagoClientes from "./DocumentosPagoClientes"
 import ImportarDepositosBancarios from "../components/ImportarDepositosBancarios"
+import ComparacionRosado from "../components/ComparacionRosado"
+import { fechaPagoRosado } from "../utils/comparacionRosado"
 import { facturaSinIvaCobro, netoPendienteCobro, sugerirRetencionCobro, type PorcentajeRetencionCobro } from "../utils/retencionesCobros"
 import { depositoEnSemanasCobro, plazoClienteCobro, previsionCobro, rangoMesCobros, semanaEmisionCobro, ventanasCobros } from "../utils/plazosCobros"
 import { anularCobro, conciliarCobro, confirmarFacturaCobro, consultarDepositosCobro, consultarFacturasCobro, crearDepositoCobro, historialCobro,
@@ -56,6 +58,7 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
   const [documentoInicial, setDocumentoInicial] = useState<string | undefined>(), [tab, setTab] = useState(tabInicial), [desde, setDesde] = useState(hoy().slice(0, 4) + "-01-01"), [hasta, setHasta] = useState(hoy()), [buscar, setBuscar] = useState("")
   const [filtro, setFiltro] = useState({ desde, hasta, buscar }), [revision, setRevision] = useState(0)
   const [mes, setMes] = useState(""), [soloSemanas, setSoloSemanas] = useState(true)
+  const [modoRosado, setModoRosado] = useState(false)
   const [facturas, setFacturas] = useState<FacturaCobro[]>([]), [depositos, setDepositos] = useState<DepositoCobro[]>([])
   const [ordenFacturas, setOrdenFacturas] = useState("antiguo"), [ordenDepositos, setOrdenDepositos] = useState("reciente")
   const [cargando, setCargando] = useState(true), [error, setError] = useState(""), [aviso, setAviso] = useState("")
@@ -87,6 +90,11 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
   const bloqueado = cargando || ocupado || pendiente !== null
   function aplicarFiltro(inicio: string, fin: string) {
     setFiltro({ desde: inicio, hasta: fin, buscar }); setSoloSemanas(!deposito)
+  }
+  function compararRosado(abrir: boolean) {
+    const inicio = abrir ? "2000-01-01" : hoy().slice(0, 4) + "-01-01", fin = hoy(), cliente = abrir ? "ROSADO" : ""
+    setModoRosado(abrir); setDesde(inicio); setHasta(fin); setBuscar(cliente); setMes("")
+    setFiltro({ desde: inicio, hasta: fin, buscar: cliente }); setSoloSemanas(false); setDeposito(""); setAviso("")
   }
   async function detalle(f: FacturaCobro) { setError(""); try { setEditar(null); setHistoria({ comprobante: f.comprobante, factura: f, filas: await historialCobro(f.comprobante) }) } catch (e) { setError(errorTexto(e)) } }
   const baseRetencion = (f: FacturaCobro) => JSON.stringify([f.huella, f.total ?? f.subtotal_importado, f.cobrado, f.retenido, f.ajustado ?? 0, f.fecha_emision])
@@ -143,6 +151,9 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
   }
   async function confirmar(e: FormEvent) {
     e.preventDefault(); if (bloqueo.current) return
+    if (!pendiente && modoRosado && dep && elegidas.some(f => { const fecha = fechaPagoRosado(f)?.fecha; return !fecha || fecha > dep.fecha })) {
+      setError("Ese depósito es anterior al pago esperado de una factura seleccionada. Revisa la emisión más 21 días y escoge las facturas que correspondan."); return
+    }
     if (!pendiente && depositoFuera) { setError("El depósito seleccionado queda fuera de las semanas previstas. Desmarca el filtro semanal para usarlo expresamente."); return }
     if (!pendiente && elegidas.some(f => netoPendienteCobro(f, seleccion[f.comprobante].retencion) === null)) { setError("Revisa la retención de las facturas seleccionadas en Detalle."); return }
     if (!pendiente && (!elegidas.length || totalEfectivo > centavos(dep?.disponible ?? 0))) { setError("Selecciona facturas y revisa el disponible del depósito."); return }
@@ -165,14 +176,15 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
     {tab !== "Conciliar" && <p>Saldo de factura = total confirmado − cobros − retenciones − descuentos del cliente. Las retenciones no son depósitos bancarios.</p>}
     <p>Los saldos consideran los cobros, retenciones y descuentos registrados aquí. Ingresa los cobros históricos correspondientes antes de usar estos saldos como cartera pendiente.</p>
     <nav className="fin-pagos-filtros" aria-label="Secciones de cobros">{["Facturas y saldos", "Depósitos recibidos", "Conciliar"].map(t => <button key={t} disabled={bloqueado} aria-pressed={tab === t} onClick={() => { setTab(t); setHistoria(null); setEditar(null) }}>{t}</button>)}</nav>
-    {tab === "Conciliar" && puedeConciliar && <section className="cxc-panel cxc-documentos-tarjeta"><h2>Documentos de pago · Favorita y Santa María</h2><p>Sube el comprobante para reunir sus facturas, retenciones y descuentos, y buscar el depósito por el neto recibido.</p><button disabled={bloqueado} onClick={() => { setDocumentoInicial(undefined); setTab("Documentos de pago") }}>Abrir documentos de pago</button></section>}
-    <div className="fin-pagos-filtros"><label>Ordenar por {tab === "Depósitos recibidos" ? "fecha del depósito" : "fecha de emisión"}{" "}
+    {tab === "Conciliar" && puedeConciliar && <div className="cxc-documentos-tarjetas"><section className="cxc-panel cxc-documentos-tarjeta"><h2>Documentos de pago · Favorita y Santa María</h2><p>Sube el comprobante para reunir sus facturas, retenciones y descuentos, y buscar el depósito por el neto recibido.</p><button disabled={bloqueado} onClick={() => { setDocumentoInicial(undefined); setTab("Documentos de pago") }}>Abrir documentos de pago</button></section>
+      <section className="cxc-panel cxc-documentos-tarjeta"><h2>El Rosado · comparación por periodos</h2><p>Compara las facturas a 21 días con la suma de los depósitos identificados y revisa las diferencias.</p><button disabled={bloqueado} onClick={() => compararRosado(!modoRosado)}>{modoRosado ? "Volver a conciliación general" : "Comparar El Rosado"}</button></section></div>}
+    {(!modoRosado || tab !== "Conciliar") && <div className="fin-pagos-filtros"><label>Ordenar por {tab === "Depósitos recibidos" ? "fecha del depósito" : "fecha de emisión"}{" "}
       <select aria-label="Ordenar por fecha" disabled={bloqueado} value={tab === "Depósitos recibidos" ? ordenDepositos : ordenFacturas}
         onChange={e => tab === "Depósitos recibidos" ? setOrdenDepositos(e.target.value) : setOrdenFacturas(e.target.value)}>
         <option value="antiguo">Más antiguo primero</option><option value="reciente">Más reciente primero</option>
-      </select></label></div>
+      </select></label></div>}
     {aviso && <p role="status">{aviso}</p>}{error && <p role="alert" className="compras-sri-error">{error}</p>}{cargando && <p role="status">Cargando facturas y depósitos…</p>}
-      <form className="fin-pagos-filtros" onSubmit={e => { e.preventDefault(); if (desde > hasta) { setError("Revisa el rango de fechas."); return } aplicarFiltro(desde, hasta) }}>
+      {(!modoRosado || tab !== "Conciliar") && <><form className="fin-pagos-filtros" onSubmit={e => { e.preventDefault(); if (desde > hasta) { setError("Revisa el rango de fechas."); return } aplicarFiltro(desde, hasta) }}>
         <fieldset disabled={bloqueado}><label>Mes de emisión <input aria-label="Mes de emisión" type="month" value={mes} onChange={e => { setMes(e.target.value); const rango = rangoMesCobros(e.target.value); if (rango) { setDesde(rango.desde); setHasta(rango.hasta); aplicarFiltro(rango.desde, rango.hasta) } }} /></label>
           <label>Emisión desde <input aria-label="Emisión desde" type="date" required value={desde} onChange={e => { setDesde(e.target.value); setMes("") }} /></label><label>Hasta <input aria-label="Emisión hasta" type="date" required value={hasta} onChange={e => { setHasta(e.target.value); setMes("") }} /></label>
           <label>Cliente o factura <input aria-label="Buscar cliente o factura" value={buscar} onChange={e => setBuscar(e.target.value)} /></label><button>Consultar</button></fieldset></form>
@@ -183,11 +195,16 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
       {sinPlazo > 0 && <p>{sinPlazo} facturas sin previsión de cobro: revisa su cliente o vencimiento. Puedes desmarcar el filtro para ver todos los depósitos.</p>}
       {ventanas.length > 0 && <details><summary>Semanas de pago previstas</summary>{ventanas.map(v => <p key={v.desde}>{v.desde} al {v.hasta}</p>)}</details>}
       {depositoFuera && <p role="alert">El depósito seleccionado está fuera de las semanas previstas. Desmarca el filtro semanal si corresponde aplicarlo.</p>}
+      </>}
+    {tab === "Conciliar" && modoRosado && <ComparacionRosado facturas={facturas} depositos={depositos} seleccion={seleccion}
+      bloqueado={bloqueado} puedeEditar={puedeEditar} puedeConciliar={puedeConciliar} retencion={retencionActual}
+      cambiarRetencion={cambiarRetencion} elegir={elegirFactura} detalle={f => void detalle(f)} limpiar={() => { setSeleccion({}); setDeposito("") }}
+      usarDeposito={id => { setDeposito(id); setSoloSemanas(false); setError(""); setAviso("Depósito elegido. Revisa sus facturas y el pago a aplicar en el panel inferior antes de confirmar.") }} />}
     {tab !== "Depósitos recibidos" && <>
-      {tab === "Conciliar" ? <p>{facturas.length} facturas en el rango. Marca las facturas de un mismo pago; el neto por cobrar ya descuenta la retención. Puedes corregirla en Detalle.</p> : <p>{facturas.length} facturas en el rango · {facturas.filter(f => !f.verificada).length} por verificar. Productos sin IVA: se propone el valor de venta como total. Al elegir una factura nueva se confirma ese total y su plazo, registrando al responsable. Puedes corregirlos en Verificar total.</p>}
+      {tab === "Conciliar" ? !modoRosado && <p>{facturas.length} facturas en el rango. Marca las facturas de un mismo pago; el neto por cobrar ya descuenta la retención. Puedes corregirla en Detalle.</p> : <p>{facturas.length} facturas en el rango · {facturas.filter(f => !f.verificada).length} por verificar. Productos sin IVA: se propone el valor de venta como total. Al elegir una factura nueva se confirma ese total y su plazo, registrando al responsable. Puedes corregirlos en Verificar total.</p>}
       {tab === "Conciliar" && <div className="fin-pagos-filtros"><label>Depósito a distribuir <select aria-label="Depósito a distribuir" disabled={bloqueado || !puedeConciliar} value={deposito} onChange={e => { setDeposito(e.target.value); setError("") }}><option value="">Sin depósito · solo registrar retenciones</option>{depositoFuera && dep && <option value={dep.id}>Fuera de semanas · {dep.fecha} · {dep.referencia}</option>}{depositosVisibles.filter(d => !d.anulado && Number(d.disponible) > 0).map(d => <option key={d.id} value={d.id}>{d.fecha} · {d.banco} · {d.referencia} · disponible USD {dinero(d.disponible)}</option>)}</select></label>
         <span>Disponible: USD {dinero(dep?.disponible ?? 0)}</span></div>}
-      {tab === "Conciliar" ? <div className="compras-sri-contenedor cxc-scroll cxc-compacta"><TablaCobros modo="conciliar-facturas" titulo="Facturas por cobrar" columnas={["Elegir", "Emisión", "Factura", "Cliente", "Semana de pago", "Neto por cobrar", "Acciones"]}>
+      {tab === "Conciliar" ? !modoRosado && <div className="compras-sri-contenedor cxc-scroll cxc-compacta"><TablaCobros modo="conciliar-facturas" titulo="Facturas por cobrar" columnas={["Elegir", "Emisión", "Factura", "Cliente", "Semana de pago", "Neto por cobrar", "Acciones"]}>
         <tbody>{facturasOrdenadas.map(f => { const calculada = facturaSinIvaCobro(f), previsto = previsiones.get(f.comprobante), neto = netoPendienteCobro(f, retencionActual(f)); return <tr key={f.comprobante} className={f.verificada && f.saldo !== null && centavos(f.saldo) === 0 ? "cxc-conciliada" : undefined}>
           <td><input aria-label={`Elegir factura ${f.comprobante}`} type="checkbox" disabled={bloqueado || !puedeConciliar || (!f.verificada && (!puedeEditar || !calculada.verificada)) || neto === null || Number(calculada.saldo) <= 0} checked={!!seleccion[f.comprobante]} onChange={e => void elegirFactura(f, e.target.checked)} /></td>
           <td>{f.fecha_emision}</td><td>{f.comprobante}</td><td>{f.cliente}</td><td>{previsto ? `${previsto.desde} al ${previsto.hasta}` : "Sin plazo"}</td><td className="cxc-neto" aria-label={`Neto por cobrar ${f.comprobante}`}>{neto === null ? "Revisar en Detalle" : dinero(neto)}</td>

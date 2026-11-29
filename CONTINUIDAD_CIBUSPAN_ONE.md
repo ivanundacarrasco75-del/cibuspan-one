@@ -23,6 +23,43 @@ SHA-256 de 17 archivos, incluidos Micros, Producción, Fórmulas, Stock PT y Das
 Proyecto operativo, R2 y firma correctos. Código en main. No se hicieron producciones reales.
 Detalle y límites en docs/PRODUCCION_MICROS.md. Falta recorrido visual autenticado.
 
+29/11/2026, **El Rosado: comparar facturas a 21 días con varios depósitos**.
+Preparado sobre main `e246d74` e integrado con `3f8cf8f`, conservando Stock bodega PT
+y la nueva Producción de micros ya publicados.
+Iván explica que El Rosado no entrega detalle de facturas pagadas: requiere sumar
+facturas y depósitos y ver diferencias, respetando 21 días desde la emisión.
+Nueva tarjeta dentro de Conciliar, comparación por semana numérica del año
+(predeterminada), mes o rango de PAGO. Carga sólo ventas buscadas por Rosado y
+filtra razones sociales exactas. Pago esperado = emisión +21 días calendario;
+un vencimiento revisado posterior prevalece y no se adelanta al lunes de la semana.
+Clasifica pendientes del periodo, saldos anteriores y por vencer; éstas no se
+pueden seleccionar antes de plazo ni antes de la fecha actual, aunque el rango
+abarque días futuros. Incluye opción Ver saldadas con fondo azul y columnas
+ajustables. Fecha inválida/fuente incoherente/importe no verificado requieren revisión.
+Permite corregir retención pendiente por fila y conserva sugerencia histórica,
+cobros, descuentos y retenciones ya aplicados. No vuelve a descontar estos últimos.
+Marca varios depósitos identificados por el usuario y suma sólo su disponible;
+excluye anulados y agotados. Compara neto de facturas contra suma de depósitos y
+muestra falta, exceso o coincidencia; retención inválida impide una coincidencia
+aparente. Puede mostrar depósitos de otras fechas para pagos tardíos.
+La comparación no supone que una coincidencia identifique las facturas pagadas.
+Usar para conciliar elige un depósito para el panel existente, donde se revisan
+las facturas/importes y se confirma. Cada depósito se registra por separado con
+el RPC transaccional y la auditoría existentes, admitiendo abonos; NO es un lote
+que salde todas las facturas automáticamente. En este modo la confirmación avisa
+si el depósito precede el pago esperado de una factura seleccionada. Marcar una
+factura nueva mantiene la confirmación sin IVA del flujo existente y lo explica.
+Cambiar periodo reinicia esa selección; la consulta general mantiene sus filtros.
+27 pruebas correctas: 19 de fechas/plazos/retenciones y 8 regresiones SQL aisladas
+de cobros, permisos, idempotencia, abonos y anulaciones. Chrome con datos simulados:
+semana/mes/rango, futuras bloqueadas, anteriores, retención editable/inválida,
+depósitos parciales, dos aplicaciones sin repetir retención, saldo/azul y móvil.
+Regresiones de depósitos recientes y semanas generales correctas. Ningún cruce
+ni cambio financiero real. Compilación final correcta, con aviso habitual de chunks.
+Archivos: src/pages/CobrosConciliacion.tsx, src/components/ComparacionRosado.tsx,
+src/utils/comparacionRosado.ts, pruebas/verificar_comparacion_rosado.mjs y esta guía.
+Sin SQL nuevo; no necesita instalación. Publicación y verificación pública pendientes.
+
 28/11/2026, **Vida útil para despacho Favorita en Stock bodega PT**.
 Sobre el estado local `59239c7`, publicado tras aprobación expresa el 28/11. Iván indica que
 Favorita exige al menos 80 % de vida útil restante y recibe al día siguiente de
