@@ -58,7 +58,11 @@ Regresiones de depósitos recientes y semanas generales correctas. Ningún cruce
 ni cambio financiero real. Compilación final correcta, con aviso habitual de chunks.
 Archivos: src/pages/CobrosConciliacion.tsx, src/components/ComparacionRosado.tsx,
 src/utils/comparacionRosado.ts, pruebas/verificar_comparacion_rosado.mjs y esta guía.
-Sin SQL nuevo; no necesita instalación. Publicación y verificación pública pendientes.
+Sin SQL nuevo; no necesita instalación. Fuente e56fdd6 enviada a main tras integrar
+3f8cf8f; compilación conjunta y prueba Chrome de Rosado nuevamente correctas.
+Publicada en Cloudflare 901689e1. SHA-256 de 47 archivos públicos comprobados,
+incluidos Cobros/Finanzas, Micros, Stock bodega PT, menú de Inventario y Dashboard.
+Proyecto operativo, R2 y firma correctos. No se efectuaron conciliaciones reales.
 
 28/11/2026, **Vida útil para despacho Favorita en Stock bodega PT**.
 Sobre el estado local `59239c7`, publicado tras aprobación expresa el 28/11. Iván indica que
