@@ -245,6 +245,7 @@
 }
 
 .compras-sri-formulario-manual fieldset {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   margin: 0;
@@ -257,7 +258,8 @@
 
 .compras-sri-formulario-manual label { display: grid; gap: 3px; min-width: 0; }
 .compras-sri-formulario-manual input { width: 100%; min-width: 0; font: inherit; }
-.compras-sri-formulario-manual p { padding: 0 8px; color: #8b1f16; }
+.compras-sri-formulario-manual p { grid-column: 1 / -1; padding: 0 8px; color: #8b1f16; }
+.compras-sri-formulario-acciones { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 8px 8px; }
 .compras-sri-tabla-documentos { min-width: 880px; }
 .compras-sri-col-detalle { width: 62px; }
 .compras-sri-tabla-documentos td:not(.compras-sri-detalle) {

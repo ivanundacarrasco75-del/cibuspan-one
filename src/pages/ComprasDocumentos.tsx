@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react"
 import SemanaPagoDocumento from "../components/SemanaPagoDocumento"
 import SelectorSemanaPago from "../components/SelectorSemanaPago"
-import { guardarDocumentoCompra, listarDocumentosCompra, type DocumentoCompra } from "../repositories/comprasDocumentosRepository"
+import { guardarDocumentoCompra, listarDocumentosCompra, type DocumentoCompra, type DocumentoManual } from "../repositories/comprasDocumentosRepository"
 import "./comprasSriTabla.css"
 
 const porPagina = 20
@@ -10,7 +10,7 @@ const fecha = new Intl.DateTimeFormat("es-EC", { dateStyle: "medium", timeZone: 
 const periodo = new Intl.DateTimeFormat("es-EC", { month: "short", year: "numeric", timeZone: "UTC" })
 
 const columnas = [
-  ["fecha", "Fecha emisión"], ["serie", "N.º documento"], ["proveedor", "Proveedor"],
+  ["fecha", "Fecha emisión"], ["serie", "N.º documento"], ["proveedor", "Proveedor"], ["ruc", "RUC proveedor"],
   ["descripcion", "Descripción"], ["subtotal", "Subtotal"], ["iva", "IVA"], ["retencion", "Retención"],
   ["total", "Total"], ["semana_pago", "Semana de pago"], ["estado", "Estado"], ["detalle", "Detalle"],
 ]
@@ -27,6 +27,7 @@ export default function ComprasDocumentos({ tipo }: { tipo: "notas" | "noDeducib
   const [semanaPago, setSemanaPago] = useState("")
   const [guardando, setGuardando] = useState(false)
   const [errorGuardar, setErrorGuardar] = useState("")
+  const [pendiente, setPendiente] = useState<DocumentoManual | null>(null)
   const [mensaje, setMensaje] = useState("")
   const solicitud = useRef("")
   const ocupado = useRef(false)
@@ -59,26 +60,32 @@ export default function ComprasDocumentos({ tipo }: { tipo: "notas" | "noDeducib
     const proveedor = texto("proveedor")
     const concepto = texto("concepto")
     const subtotal = numero("subtotal")
-    if (!proveedor || !concepto || subtotal === null || !Number.isFinite(subtotal) || subtotal <= 0 || (tipo === "notas" && !texto("numero"))) {
+    const ruc = texto("ruc")
+    if (!pendiente && (!proveedor || !concepto || subtotal === null || !Number.isFinite(subtotal) || subtotal <= 0 || (tipo === "notas" && !texto("numero")))) {
       setErrorGuardar("Completa el documento, el proveedor, la descripción y un subtotal mayor que cero.")
       return
+    }
+    if (!pendiente && ruc && !/^[0-9]{13}$/.test(ruc)) { setErrorGuardar("El RUC debe tener 13 dígitos, o puedes dejarlo vacío si todavía no lo tienes."); return }
+    const envio = pendiente ?? {
+      id: solicitud.current, tipo: tipoDocumento, fecha_documento: texto("fecha"), numero_documento: texto("numero") || null,
+      proveedor, ruc: ruc || null, concepto, subtotal: subtotal!, iva: numero("iva"), retencion: numero("retencion"),
+      semana_pago: texto("semana_pago") || undefined, observaciones: texto("observaciones") || null,
     }
     ocupado.current = true
     setGuardando(true)
     setErrorGuardar("")
+    setPendiente(envio)
     try {
-      await guardarDocumentoCompra({
-        id: solicitud.current, tipo: tipoDocumento, fecha_documento: texto("fecha"),
-        numero_documento: texto("numero") || null, proveedor, concepto, subtotal,
-        iva: numero("iva"), retencion: numero("retencion"), semana_pago: texto("semana_pago") || undefined, observaciones: texto("observaciones") || null,
-      })
+      await guardarDocumentoCompra(envio)
+      setPendiente(null)
       setFormulario(false)
       setMensaje("Documento guardado.")
       setError(false)
       cambiarPagina(0)
       setReintento(actual => actual + 1)
     } catch (error) {
-      setErrorGuardar(error instanceof Error ? error.message : "No se pudo confirmar el registro. Puedes reintentar.")
+      if (error && typeof error === "object" && "rechazado" in error && error.rechazado) setPendiente(null)
+      setErrorGuardar(error && typeof error === "object" && "message" in error ? String(error.message) : "No se pudo confirmar el registro. Reintenta para comprobarlo sin duplicar el documento.")
     } finally {
       ocupado.current = false
       setGuardando(false)
@@ -94,25 +101,29 @@ export default function ComprasDocumentos({ tipo }: { tipo: "notas" | "noDeducib
           setSemanaPago("")
           setMensaje("")
           setErrorGuardar("")
+          setPendiente(null)
           setFormulario(true)
         }}>{tipo === "notas" ? "Nueva nota de venta" : "Nuevo gasto no deducible"}</button>
       </header>
       {formulario && (
         <form className="compras-sri-formulario compras-sri-formulario-manual" onSubmit={guardar}>
-          <fieldset disabled={guardando}>
+          <fieldset disabled={guardando || pendiente !== null}>
           {tipo === "notas" && <p>Nota de venta: verifica el régimen RIMPE y su tratamiento. No se presume retención de renta ni de IVA a partir del nombre del proveedor.</p>}
             <label>Fecha de emisión <input name="fecha" type="date" defaultValue={hoy()} required /></label>
             <label>Semana de pago <SelectorSemanaPago name="semana_pago" etiqueta="Semana de pago del documento" value={semanaPago} onChange={setSemanaPago} /></label>
             <label>N.º documento <input name="numero" maxLength={80} required={tipo === "notas"} /></label>
             <label>Proveedor <input name="proveedor" maxLength={200} required /></label>
+            <label>RUC del proveedor <input name="ruc" inputMode="numeric" minLength={13} maxLength={13} pattern="[0-9]{13}" placeholder="13 dígitos" /></label>
             <label>Descripción <input name="concepto" maxLength={500} required /></label>
             <label>Subtotal sin IVA <input name="subtotal" inputMode="decimal" pattern="[0-9]{1,9}([.,][0-9]{1,2})?" required /></label>
             <label>IVA <input name="iva" inputMode="decimal" pattern="[0-9]{1,9}([.,][0-9]{1,2})?" /></label>
             <label>Retención <input name="retencion" inputMode="decimal" pattern="[0-9]{1,9}([.,][0-9]{1,2})?" /></label>
             <label>Observaciones <input name="observaciones" maxLength={500} /></label>
-            <button type="submit">{guardando ? "Guardando…" : "Guardar documento"}</button>
-            <button type="button" onClick={() => setFormulario(false)}>Cancelar</button>
           </fieldset>
+          <div className="compras-sri-formulario-acciones">
+            <button type="submit" disabled={guardando}>{guardando ? "Guardando…" : pendiente ? "Reintentar guardado" : "Guardar documento"}</button>
+            <button type="button" disabled={guardando} onClick={() => { setFormulario(false); setPendiente(null); cambiarPagina(0); setReintento(actual => actual + 1) }}>{pendiente ? "Cerrar y actualizar" : "Cancelar"}</button>
+          </div>
           {errorGuardar && <p role="alert">{errorGuardar}</p>}
         </form>
       )}
@@ -137,6 +148,7 @@ export default function ComprasDocumentos({ tipo }: { tipo: "notas" | "noDeducib
                       <td>{documento.fecha_documento ? fecha.format(new Date(documento.fecha_documento)) : "—"}</td>
                       <td title={documento.numero_documento ?? undefined}>{documento.numero_documento || "—"}</td>
                       <td title={documento.proveedor ?? undefined}>{documento.proveedor || "—"}</td>
+                      <td>{documento.ruc || "—"}</td>
                       <td title={documento.concepto ?? undefined}>{documento.concepto || "—"}</td>
                       <td className="compras-sri-monto">{importe(documento.subtotal)}</td>
                       <td className="compras-sri-monto">{importe(documento.iva)}</td>
@@ -154,6 +166,7 @@ export default function ComprasDocumentos({ tipo }: { tipo: "notas" | "noDeducib
                       {documento.origen === "EXCEL" && <div>Pagado: {importe(documento.pagado_excel ?? null)} · Pendiente: {importe(documento.saldo_excel ?? null)}</div>}
                       {documento.cuenta_codigo && <div>Cuenta {documento.cuenta_codigo}</div>}
                       <div>{documento.numero_documento} {documento.proveedor}</div>
+                      {documento.ruc && <div>RUC del proveedor: {documento.ruc}</div>}
                       <div>{documento.concepto}</div>
                       {documento.observaciones && <div>{documento.observaciones}</div>}
                     </td></tr>}

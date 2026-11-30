@@ -1,5 +1,32 @@
 # Continuidad de CIBUSPAN ONE
 
+30/11/2026, **Notas de venta: ingreso por permiso de módulo y RUC del proveedor**.
+Sobre main `40a8f2c`. Captura de nota 001-001-000000057, 27/11, subtotal 460,
+IVA/retención 0, mostraba error genérico. Consulta real sin cambios confirma:
+la nota no está registrada manualmente y la tabla sólo permite Administración,
+aunque tsamaniego tiene Notas de venta/Gastos autorizados y Administración denegada.
+Preparada únicamente 202611300001_notas_venta_ruc_permisos: verificador por tipo
+y perfil activo, denegación explícita prioritaria, RLS de lectura/ingreso según
+el módulo y consulta del Excel/pagos del mismo tipo. No concede edición/borrado,
+acceso a SRI ni otros permisos financieros. Cada alta manual registra responsable,
+fecha y datos/RUC en auditoría. RUC opcional de 13 dígitos como texto (conserva ceros);
+fuentes históricas permanecen sin RUC hasta contar con ese dato.
+ComprasDocumentos añade campo, columna y detalle; el RUC manual aparece también
+en la consulta consolidada de Cuentas. SQL conserva columnas/OID y fórmulas de
+ambas vistas, cambiando sólo la proyección de RUC; no toca vistas de otros módulos.
+El formulario muestra errores PostgREST, mantiene la solicitud al perder respuesta
+y permite reintento idéntico sin duplicar. Si se guardó la nota pero falla la semana,
+lo informa y conserva el mismo envío para completarla. Aviso tributario ocupa una
+fila completa para conservar compacto el formulario. Sin cambio de reglas fiscales.
+7 pruebas SQL correctas: cuatro del cambio (reproduce bloqueo anterior, nota 460
+con ceros, RUC/semana, auditoría única, permisos, actor protegido, validación y lectura
+limitada de pagos) y tres regresiones de documentos, SRI y Finanzas. Build correcto.
+Chrome simulado: RUC inicial cero/validación, error visible, 503/reintento idéntico,
+gasto sin RUC y recuperación de semana después del alta, tabla/detalle/Cuentas y móvil.
+Archivos: ComprasDocumentos.tsx, comprasSriTabla.css, comprasDocumentosRepository.ts,
+la migración nueva, pruebas/verificar_documentos_manuales_ruc_sql.mjs y esta guía.
+Instalación SQL y publicación pendientes. No se creó la nota real ni ningún pago.
+
 Corrección de tarjetas por SKU publicada el 30/11/2026 con autorización explícita del usuario desde `580be01`, despliegue `8c586115`. Pasaron build con Supabase operativo, las tres pruebas del documento y la verificación de tarjetas con una cotización ya cargada, dos cantidades y flete manual. Se comparó el módulo público de Fórmulas con el compilado y se comprobaron Supabase operativo y R2/firma.
 
 Costos unitarios por SKU en cotización múltiple, 30/11/2026. Las siete tarjetas usan el SKU, cliente y valores de los filtros. Los seis rubros de costo y el margen USD se muestran por unidad cotizada, con cuatro decimales y el porcentaje sobre ventas netas del SKU. El encabezado identifica código y nombre del producto. El flete por unidad usa el transporte de esa línea dividido por su cantidad. Las líneas añadidas conservan la cotización comercial y su total de venta.
