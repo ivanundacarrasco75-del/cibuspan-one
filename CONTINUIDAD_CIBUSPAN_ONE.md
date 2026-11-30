@@ -15,8 +15,14 @@ bloquea generar con conteos editados/pendientes para no omitirlos silenciosament
 21 pruebas correctas (7 resumen/documento, 6 UI de stock, 8 circuito con funciones
 actuales) y build correcto. Sin inspección visual nativa del impreso todavía.
 Sólo lectura real: físico y Kardex coinciden, 13.260 unidades y cero SKU distintos.
-SQL 202611300002 NO instalado ni registrado; código NO publicado. Esperar respuesta
-a «¿Lo publicamos en la app?». Sin cambios de stock, Dashboard ni documentos reales.
+Publicación aprobada por Iván. Instalada sólo 202611300002, diagnóstico correcto y
+versión registrada tras el éxito. Lectura authenticated en transacción de sólo
+lectura correcta; total del resumen coincide con el stock actual. Huellas iguales
+antes/después de 12 tablas, funciones previas y todas las vistas. Compilación oficial
+correcta. Fuente `a9411d4` en main, despliegue Cloudflare `84702ca3`,
+https://84702ca3.cibuspan-one.pages.dev. Dominio principal comprobado por bundle y
+SHA-256 de 13 archivos; proyecto operativo, R2 y firma correctos. Sin cambios de
+stock, Dashboard ni documentos reales. Pendiente revisión visual del impreso nativo.
 Archivos y límites en docs/RESUMEN_STOCK_PT.md.
 
 30/11/2026, **Notas de venta: ingreso por permiso de módulo y RUC del proveedor**.

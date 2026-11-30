@@ -1,7 +1,11 @@
 # Resumen de stock de producto terminado
 
-Preparado el 30/11/2026 sobre main `1ad4a33`, siguiendo la hoja de bodega enviada
-por Iván. Sin columna Rechazo. SQL y frontend pendientes de aprobación para publicar.
+Publicado el 30/11/2026 con aprobación expresa de Iván, sobre main `1ad4a33`, siguiendo
+la hoja de bodega enviada. Fuente `a9411d4`, despliegue `84702ca3`. Sin columna Rechazo.
+Instalada y registrada únicamente 202611300002 tras diagnóstico correcto. Lectura
+autenticada de sólo lectura coincide con el stock actual. Huellas iguales de
+12 tablas, funciones previas y todas las vistas. Dominio principal comprobado por
+SHA-256 de 13 archivos, proyecto operativo, R2 y firma correctos.
 
 En Stock bodega producto terminado, elegir **Fecha del resumen** y pulsar
 **Generar resumen de stock**. El resumen es general para todos los SKU; no toma sólo
@@ -43,8 +47,7 @@ y 8 del circuito aislado con las funciones operativas actuales. El ensayo confir
 que el resumen coincide con el físico después de producción, despacho y ajuste.
 Compilación correcta. Plantilla HTML verificada; pendiente impresión visual nativa.
 
-Se prepara únicamente `202611300002_resumen_stock_pt.sql`: una función de lectura
-con permiso Inventario/Despachos, sin nuevas tablas ni escrituras. No instalada
-ni registrada. Tras aprobación, revisar historial remoto, aplicar sólo ese SQL,
-comprobar `verificar_resumen_stock_pt.sql` y registrar únicamente esa versión.
-No ejecutar db push del historial completo.
+Se instaló únicamente `202611300002_resumen_stock_pt.sql`: una función de lectura
+con permiso Inventario/Despachos, sin nuevas tablas ni escrituras. No repetir el
+CREATE ni ejecutar db push del historial completo. Para comprobar el estado,
+usar `verificar_resumen_stock_pt.sql`.
