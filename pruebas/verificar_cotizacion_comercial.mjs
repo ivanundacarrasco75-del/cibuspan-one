@@ -5,7 +5,7 @@ import { documentoCotizacion, importesLineaCotizacion } from "../src/utils/cotiz
 const linea = (codigo, unidades, precio, descuento = 0) => ({
   id: codigo, productoId: codigo, codigo, nombre: 'Pan <especial> & "fresco"',
   presentacion: "Presentación de 10 panes", unidades, precio, descuento,
-  devolucion: 0.1, valores: {}, costos: [1, 2, 3, 4, 5],
+  valores: {},
 })
 const datos = {
   destinatario: "Empresa <Cliente> & Cía", fecha: "2026-11-30", dias: 15,

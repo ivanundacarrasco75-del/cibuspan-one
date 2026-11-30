@@ -247,26 +247,16 @@ export default function SimuladorCostosCotizacion() {
   const ventaNeta = venta !== null && factorNeto !== null ? venta * factorNeto : null
   const utilidad = ventaNeta !== null && costoTotal !== null ? ventaNeta - costoTotal : null
   const margen = utilidad !== null && ventaNeta !== null && ventaNeta > 0 ? utilidad / ventaNeta : null
-  const costosCotizacion = lineas.length > 0
-    ? rubros.map((_, indice) => lineas.reduce((total, linea) => total + linea.costos[indice], 0))
-    : rubros
-  const costoTotalCotizacion = lineas.length > 0
-    ? costosCotizacion.reduce<number>((total, costo) => total + (costo ?? 0), 0) : costoTotal
-  const ventasNetasCotizacion = lineas.length > 0
-    ? lineas.reduce((total, linea) => total + importesLineaCotizacion(linea).total * (1 - linea.devolucion), 0)
-    : ventaNeta
-  const utilidadCotizacion = ventasNetasCotizacion !== null && costoTotalCotizacion !== null
-    ? ventasNetasCotizacion - costoTotalCotizacion : null
-  const margenCotizacion = utilidadCotizacion !== null && ventasNetasCotizacion !== null && ventasNetasCotizacion > 0
-    ? utilidadCotizacion / ventasNetasCotizacion : null
+  const utilidadUnidad = utilidad !== null && unidadesValidas ? utilidad / unidades : null
+  const productoSeleccionado = productos.find((producto) => producto.id === productoId)
   const totalComercial = lineas.reduce((total, linea) => total + importesLineaCotizacion(linea).total, 0)
   const costos: [string, number | null][] = [
-    ["Costo de MP y empaque", costosCotizacion[0]],
-    ["CIF", costosCotizacion[1]],
-    ["MOD", costosCotizacion[2]],
-    ["Gastos generales", costosCotizacion[3]],
-    ["Gastos específicos", costosCotizacion[4]],
-    ["Costo total", costoTotalCotizacion],
+    ["Costo de MP y empaque", materialesPedido],
+    ["CIF", cifPedido],
+    ["MOD", manoObraPedido],
+    ["Gastos generales", gastosGeneralesPedido],
+    ["Gastos específicos", gastosEspecificosPedido],
+    ["Costo total", costoTotal],
   ]
 
   function agregarSku() {
@@ -290,9 +280,8 @@ export default function SimuladorCostosCotizacion() {
       id: editandoId ?? crypto.randomUUID(), productoId, codigo: producto.codigo, nombre: producto.nombre,
       presentacion: materialesCatalogo?.panesPorUnidad && materialesCatalogo.panesPorUnidad > 1
         ? `Presentación de ${materialesCatalogo.panesPorUnidad} panes` : "",
-      unidades, precio, descuento, devolucion,
+      unidades, precio, descuento,
       valores: { ...valores, precio: String(precio) },
-      costos: rubros.map((costo) => costo ?? 0),
     }
     setLineas((actuales) => editandoId
       ? actuales.map((fila) => fila.id === editandoId ? linea : fila) : [...actuales, linea])
@@ -466,26 +455,27 @@ export default function SimuladorCostosCotizacion() {
       {clienteId && gastosAsignados !== 0 && ventasCliente <= 0 && <p role="status">
         El cliente tiene gastos específicos asignados y faltan unidades facturadas para repartirlos.
       </p>}
-      <h3>{lineas.length > 0 ? "Costos y margen de la cotización" : "Costos y margen del SKU en edición"}</h3>
+      <h3>Costos y margen por unidad del SKU seleccionado</h3>
+      {productoSeleccionado && <p>{productoSeleccionado.codigo} · {productoSeleccionado.nombre}</p>}
       {base && <small>Base contable de {mesBalance.format(new Date(base.periodo + "T00:00:00Z"))}
         {base.archivos.length > 0 && (" · " + base.archivos.join(", "))}</small>}
       <dl className="cotizacion-resultados" aria-live="polite">
         {costos.map(([etiqueta, valor]) => (
           <div key={etiqueta}><dt>{etiqueta}</dt>
-            <dd>{valor === null ? "—" : moneda.format(valor)}</dd>
-            {lineas.length === 0 && etiqueta === "Gastos específicos" && transportePedido !== null && <small>Flete aplicado {moneda.format(transportePedido)}</small>}
-            {lineas.length === 0 && etiqueta === "Costo total" && valor !== null && unidadesValidas && <small>{monedaUnidad.format(valor / unidades)} por unidad</small>}
+            <dd>{valor === null || !unidadesValidas ? "—" : monedaUnidad.format(valor / unidades)}</dd>
+            {etiqueta === "Gastos específicos" && transportePedido !== null && unidadesValidas &&
+              <small>Flete por unidad {monedaUnidad.format(transportePedido / unidades)}</small>}
           </div>
         ))}
         <div><dt>Margen</dt>
-          <dd className={utilidadCotizacion !== null && utilidadCotizacion < 0 ? "cotizacion-perdida" : undefined}>
-            {utilidadCotizacion === null ? "—" : moneda.format(utilidadCotizacion)}
+          <dd className={utilidadUnidad !== null && utilidadUnidad < 0 ? "cotizacion-perdida" : undefined}>
+            {utilidadUnidad === null ? "—" : monedaUnidad.format(utilidadUnidad)}
           </dd>
           <small>
-            {margenCotizacion === null ? "—" : porcentaje.format(margenCotizacion)}
+            {margen === null ? "—" : porcentaje.format(margen)}
             {" sobre ventas netas"}
           </small>
-          {lineas.length === 0 && margen !== null && objetivo !== null && objetivo < 1 && <small>
+          {margen !== null && objetivo !== null && objetivo < 1 && <small>
             {margen + 1e-10 >= objetivo ? "Alcanza el margen mínimo" : "Por debajo del margen mínimo"}
           </small>}
         </div>

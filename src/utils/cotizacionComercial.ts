@@ -7,9 +7,7 @@ export type LineaCotizacion = {
   unidades: number
   precio: number
   descuento: number
-  devolucion: number
   valores: Partial<Record<"precio" | "unidades" | "materiales" | "transporte" | "descuento" | "devolucion" | "objetivo", string>>
-  costos: number[]
 }
 
 export function importesLineaCotizacion(linea: Pick<LineaCotizacion, "unidades" | "precio" | "descuento">) {
