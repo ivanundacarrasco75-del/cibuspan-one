@@ -25,7 +25,19 @@ Chrome simulado: RUC inicial cero/validación, error visible, 503/reintento idé
 gasto sin RUC y recuperación de semana después del alta, tabla/detalle/Cuentas y móvil.
 Archivos: ComprasDocumentos.tsx, comprasSriTabla.css, comprasDocumentosRepository.ts,
 la migración nueva, pruebas/verificar_documentos_manuales_ruc_sql.mjs y esta guía.
-Instalación SQL y publicación pendientes. No se creó la nota real ni ningún pago.
+Instalada únicamente 202611300001 y registrada después del éxito; notificación de
+recarga del esquema API enviada por la migración. Huellas iguales antes/después
+de manuales, Excel, SRI, pagos, planes, consulta de cuentas, perfiles y permisos.
+Sólo cambian las definiciones de compras_vw_documentos_tabla y la consulta de
+Cuentas; las demás vistas públicas permanecen iguales. Lectura autenticada de
+tsamaniego confirma Notas/Gastos/RUC autorizados, Administración false y 46 notas
+visibles, sin ingresar la nota 57. No se creó ningún documento real ni pago.
+Fuente 0ac0e3f en main; publicado en Cloudflare 4d316b30. Primer intento de
+autenticación falló por ECONNRESET; el reintento con NODE_OPTIONS=--use-system-ca
+--dns-result-order=ipv4first terminó correctamente, sin sustituir credenciales.
+SHA-256 de 49 archivos públicos comprobados, incluidos Compras/Finanzas, Micros,
+Stock bodega, Dashboard y Fórmulas/cotización vigente. Proyecto operativo, R2 y
+firma correctos. Reabrir la aplicación para cargar el formulario actualizado.
 
 Corrección de tarjetas por SKU publicada el 30/11/2026 con autorización explícita del usuario desde `580be01`, despliegue `8c586115`. Pasaron build con Supabase operativo, las tres pruebas del documento y la verificación de tarjetas con una cotización ya cargada, dos cantidades y flete manual. Se comparó el módulo público de Fórmulas con el compilado y se comprobaron Supabase operativo y R2/firma.
 
