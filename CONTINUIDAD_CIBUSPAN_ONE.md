@@ -1,6 +1,6 @@
 # Continuidad de CIBUSPAN ONE
 
-Estado de corrección de tarjetas por SKU, 30/11/2026. Pasaron build con Supabase operativo, las tres pruebas del documento y la verificación de tarjetas con una cotización ya cargada, dos cantidades y flete manual. La revisión automática rechazó el envío a main y el despliegue al exigir autorización nueva para publicar el ajuste. Publicación pendiente.
+Corrección de tarjetas por SKU publicada el 30/11/2026 con autorización explícita del usuario desde `580be01`, despliegue `8c586115`. Pasaron build con Supabase operativo, las tres pruebas del documento y la verificación de tarjetas con una cotización ya cargada, dos cantidades y flete manual. Se comparó el módulo público de Fórmulas con el compilado y se comprobaron Supabase operativo y R2/firma.
 
 Costos unitarios por SKU en cotización múltiple, 30/11/2026. Las siete tarjetas usan el SKU, cliente y valores de los filtros. Los seis rubros de costo y el margen USD se muestran por unidad cotizada, con cuatro decimales y el porcentaje sobre ventas netas del SKU. El encabezado identifica código y nombre del producto. El flete por unidad usa el transporte de esa línea dividido por su cantidad. Las líneas añadidas conservan la cotización comercial y su total de venta.
 
