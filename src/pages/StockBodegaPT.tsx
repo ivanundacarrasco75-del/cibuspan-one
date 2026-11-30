@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react"
-import { contextoStockBodega, guardarStockBodega, historialStockBodega, listarStockBodega, resolverStockBodega,
+import { contextoStockBodega, guardarStockBodega, historialStockBodega, listarStockBodega, resolverStockBodega, resumenStockBodega,
   type ConfirmacionBodega, type FilaStockBodega, type SolicitudStockBodega } from "../repositories/stockBodegaRepository"
 import "./stockBodegaPT.css"
 import { calcularVidaUtilFavorita, despachoFavorita, hoyEcuador } from "../utils/vidaUtilFavorita"
+import ResumenStockPT from "../components/inventario/ResumenStockPT"
+import type {ResumenStockPT as DatosResumen} from "../utils/resumenStockPT"
 
 const fecha = (s: string) => new Date(s).toLocaleString("es-EC", {timeZone: "America/Guayaquil"})
 const errorTexto = (e: unknown) => e instanceof Error ? e.message : "No se pudo completar la operación."
@@ -40,6 +42,8 @@ export default function StockBodegaPT() {
   const [historial, setHistorial] = useState<{lote: FilaStockBodega; filas: ConfirmacionBodega[]; total: number; pagina: number} | null>(null)
   const [revision, setRevision] = useState(0)
   const [preparacion, setPreparacion] = useState(hoyEcuador())
+  const [fechaResumen,setFechaResumen]=useState(hoyEcuador())
+  const [resumen,setResumen]=useState<DatosResumen|null>(null)
   const enCurso = useRef(false)
 
   useEffect(() => {
@@ -131,8 +135,18 @@ export default function StockBodegaPT() {
     catch(e) {setError(errorTexto(e))}
   }
   const bloqueado = ocupado || !!pendiente || !contexto
+  const tieneEdiciones=Object.keys(ediciones).length>0
+  async function generarResumen(){
+    if(enCurso.current||pendiente||!contexto||tieneEdiciones)return
+    enCurso.current=true;setOcupado(true);setError('')
+    try{setResumen(await resumenStockBodega(fechaResumen))}catch(e){setError(errorTexto(e))}
+    finally{enCurso.current=false;setOcupado(false)}
+  }
   return <div className="bpt-pagina">
     <h1>Stock bodega producto terminado</h1>
+    <div className="bpt-filtros bpt-resumen-acciones"><label>Fecha del resumen<input type="date" aria-label="Fecha del resumen de stock" max={hoyEcuador()} value={fechaResumen} onChange={e=>setFechaResumen(e.target.value)}/></label>
+      <button disabled={bloqueado||cargando||tieneEdiciones||!fechaResumen} onClick={()=>void generarResumen()}>Generar resumen de stock</button>
+      {tieneEdiciones&&<span>Confirma los conteos editados antes de generar el resumen.</span>}</div>
     <p>Confirma el conteo físico por SKU y lote. Escribe la cantidad y pulsa Enter o Confirmar. Cada confirmación conserva responsable, fecha y hora.</p>
     {error && <div role="alert" className="bpt-error">{error}</div>}
     {mensaje && <div role="status" className="bpt-exito">{mensaje}</div>}
@@ -186,5 +200,6 @@ export default function StockBodegaPT() {
       <div className="bpt-paginacion"><button disabled={!historial.pagina} onClick={() => void verHistorial(historial.lote, historial.pagina - 1)}>Anterior</button>
         <span>{historial.total} registros · Página {historial.pagina + 1}</span><button disabled={(historial.pagina + 1) * 100 >= historial.total} onClick={() => void verHistorial(historial.lote, historial.pagina + 1)}>Siguiente</button></div>
     </section>}
+    {resumen&&<ResumenStockPT key={resumen.generado_en} resumen={resumen} onCerrar={()=>setResumen(null)}/>}
   </div>
 }

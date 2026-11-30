@@ -1,5 +1,24 @@
 # Continuidad de CIBUSPAN ONE
 
+30/11/2026, **Resumen de Stock PT en formato de hoja de bodega**.
+Sobre main `1ad4a33`. Iván solicita generar el resumen desde Stock bodega con el
+formato de la foto, sin Rechazo. Confirma Empacado automático y corrige siglas:
+PM=Mantequilla, BM=Manjar; MQ=Maíz y SSI=Santa Integral. Documento con fecha,
+responsables, Producto/Empacado/Stock/Producto, totales y leyenda. Conserva trece
+siglas y añade otros SKU con movimiento/stock sin mezclar productos. Vista previa
+e impresión A4/PDF en documento aislado. No usa datos manuscritos como existencias.
+Empacado: producción directa PT y etiquetado de semi registrados ese día (hora de
+Ecuador), sin repetir la base ni contar ajustes/anuladas. Stock: Kardex al corte
+de la fecha, con rechazos ya ajustados, sin otro descuento. Rechaza fecha sin base
+histórica o futura. Incluye todos los SKU, independientemente de filtro/paginación;
+bloquea generar con conteos editados/pendientes para no omitirlos silenciosamente.
+21 pruebas correctas (7 resumen/documento, 6 UI de stock, 8 circuito con funciones
+actuales) y build correcto. Sin inspección visual nativa del impreso todavía.
+Sólo lectura real: físico y Kardex coinciden, 13.260 unidades y cero SKU distintos.
+SQL 202611300002 NO instalado ni registrado; código NO publicado. Esperar respuesta
+a «¿Lo publicamos en la app?». Sin cambios de stock, Dashboard ni documentos reales.
+Archivos y límites en docs/RESUMEN_STOCK_PT.md.
+
 30/11/2026, **Notas de venta: ingreso por permiso de módulo y RUC del proveedor**.
 Sobre main `40a8f2c`. Captura de nota 001-001-000000057, 27/11, subtotal 460,
 IVA/retención 0, mostraba error genérico. Consulta real sin cambios confirma:

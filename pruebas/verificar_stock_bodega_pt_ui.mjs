@@ -16,6 +16,7 @@ function montar({almacen=new Map(),guardar,resolver}={}){
   contextoStockBodega:async()=>({usuario:'usuario-1',clave:'prueba-stock-bodega'}),
   listarStockBodega:async()=>({filas:[fila],total:1}),
   historialStockBodega:async()=>({filas:[],total:0}),
+  resumenStockBodega:async fecha=>({fecha,generado_en:'2026-11-30T15:00:00Z',responsable:'Bodega',filas:[],total_empacado:10,total_stock:50}),
   guardarStockBodega:async s=>{llamadas.push(s);return guardar?guardar(s):{id:s.id,lote_id:s.lote,cantidad:s.cantidad,actor:s.usuario,responsable:'Bodega',creado_en:'2026-11-28T10:30:00Z'}},
   resolverStockBodega:resolver??(async()=>({estado:'CANCELADA'})),
  }
@@ -79,4 +80,11 @@ test('La casilla de Favorita cambia al mover preparación y usa despacho al día
  p.campo('Fecha de preparación').props.onChange({target:{value:'2026-11-26'}})
  assert(p.render().some(n=>n.props?.['aria-label']==='No apto para Favorita'))
  assert.equal(p.llamadas.length,0)
+})
+test('El resumen usa los datos guardados y espera a confirmar las celdas editadas',async()=>{
+ const p=montar();await p.listo();assert.equal(p.boton('Generar resumen de stock').props.disabled,false)
+ p.campo('Conteo físico').props.onChange({target:{value:'40'}})
+ assert.equal(p.boton('Generar resumen de stock').props.disabled,true)
+ const limpia=montar();await limpia.listo();limpia.boton('Generar resumen de stock').props.onClick();await limpia.listo()
+ assert(limpia.render().some(n=>n.props?.resumen?.total_stock===50));assert.equal(limpia.llamadas.length,0)
 })

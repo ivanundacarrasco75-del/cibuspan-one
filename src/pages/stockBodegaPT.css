@@ -27,4 +27,5 @@
 .bpt-error { color: #8f1725; background: #fff0f0; }
 .bpt-exito { background: #e4f8ef; color: #12523b; }
 .bpt-pendiente { background: #fff2cf; color: #604200; }
+.bpt-resumen-sombra{position:fixed;inset:0;background:#00123066;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}.bpt-resumen{background:#fff;padding:20px;border-radius:8px;width:min(760px,100%);max-height:92vh;overflow:auto;color:#111}.bpt-resumen h2{margin:0;flex:1}.bpt-resumen-fecha{text-align:center;font-size:24px;margin:16px 0}.bpt-resumen>label{display:grid;gap:6px;margin:14px 0}.bpt-resumen>label input{padding:9px;border:1px solid #aebdd0;border-radius:4px;font:inherit}.bpt-resumen-tabla{overflow:auto}.bpt-resumen table{width:100%;border-collapse:collapse;font-size:17px}.bpt-resumen td,.bpt-resumen th{border:1px solid #555;padding:9px 12px}.bpt-resumen td{text-align:right}.bpt-resumen th{text-align:left}.bpt-resumen thead th{text-align:center}.bpt-resumen tfoot{font-weight:bold}
 @media(max-width: 600px) { .bpt-pagina { padding: 14px; } .bpt-pagina h1 { font-size: 22px; } }

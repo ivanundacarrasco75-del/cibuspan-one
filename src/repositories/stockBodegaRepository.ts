@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase"
+import type { ResumenStockPT } from "../utils/resumenStockPT"
 
 export type ConfirmacionBodega = {
   id: string; lote_id: string; sku: string; producto: string; lote: string
@@ -24,6 +25,7 @@ export const listarStockBodega = (busqueda: string, ceros: boolean, pagina: numb
   llamar<{total: number; filas: FilaStockBodega[]}>("bpt_listar", {p_busqueda: busqueda.trim(), p_ceros: ceros, p_pagina: pagina})
 export const historialStockBodega = (lote: string, pagina: number) =>
   llamar<{total: number; filas: ConfirmacionBodega[]}>("bpt_historial", {p_lote: lote, p_pagina: pagina})
+export const resumenStockBodega = (fecha: string) => llamar<ResumenStockPT>("bpt_resumen", {p_fecha: fecha})
 export const guardarStockBodega = (s: SolicitudStockBodega) => llamar<ConfirmacionBodega>("bpt_guardar", {
   p_id: s.id, p_usuario: s.usuario, p_lote: s.lote, p_anterior: s.anterior,
   p_revision: s.revision, p_cantidad: s.cantidad, p_motivo: s.motivo,

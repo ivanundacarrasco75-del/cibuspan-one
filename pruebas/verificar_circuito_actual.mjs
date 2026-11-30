@@ -161,5 +161,14 @@ test('Circuito aislado con funciones actuales: pedido, plan, consumo y despacho'
         assert.equal(await saldoMaterial(id(11)),79);assert.equal(await saldoMaterial(id(13)),980)
       })
     }
+    if (process.env.CIBUSPAN_PROBAR_RESUMEN === '1') {
+      await db.exec(await readFile(new URL('../supabase/migrations/202611300002_resumen_stock_pt.sql',import.meta.url),'utf8'))
+      await t.test('Resumen empacado suma producción real y el stock coincide con el físico después del despacho y ajustes',async()=>{
+        const r=await rpc('select bpt_resumen($1) r',[hoy])
+        const esperado=process.env.CIBUSPAN_PROBAR_MICROS==='1'?100:50
+        assert.equal(Number(r.total_empacado),esperado)
+        assert.equal(Number(r.total_stock),await pt())
+      })
+    }
   } finally {await db.close()}
 })
