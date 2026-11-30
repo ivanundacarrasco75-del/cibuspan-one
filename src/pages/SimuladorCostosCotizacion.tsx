@@ -9,12 +9,16 @@ import {
   type BaseCostosCotizacion,
 } from "../repositories/cotizacionRepository"
 import { obtenerClientesDb, type ClienteDb } from "../services/catalogoService"
+import { periodoProduccionInicial } from "../utils/periodoProduccion"
+import {
+  documentoCotizacion, imprimirCotizacion, importesLineaCotizacion, type LineaCotizacion,
+} from "../utils/cotizacionComercial"
 
 const campos = [
   { clave: "precio", etiqueta: "Precio propuesto sin IVA por unidad (USD)" },
   { clave: "unidades", etiqueta: "Unidades previstas" },
   { clave: "materiales", etiqueta: "Materiales y empaque por unidad (USD)" },
-  { clave: "transporte", etiqueta: "Transporte total del pedido (USD)" },
+  { clave: "transporte", etiqueta: "Transporte asignado a este SKU (USD)" },
   { clave: "descuento", etiqueta: "Descuento (%)" },
   { clave: "devolucion", etiqueta: "Devoluciones previstas (%)" },
   { clave: "objetivo", etiqueta: "Margen mínimo deseado (%)" },
@@ -42,6 +46,16 @@ function tasa(texto: string | undefined) {
 }
 
 export default function SimuladorCostosCotizacion() {
+  const [lineas, setLineas] = useState<LineaCotizacion[]>([])
+  const [editandoId, setEditandoId] = useState<string | null>(null)
+  const [clienteCotizacion, setClienteCotizacion] = useState<{
+    id: string; nombre: string; sucursalId?: string
+  } | null>(null)
+  const [destinatario, setDestinatario] = useState("")
+  const [fecha, setFecha] = useState(() => periodoProduccionInicial().desde)
+  const [vigencia, setVigencia] = useState("15")
+  const [observaciones, setObservaciones] = useState("")
+  const [avisoCotizacion, setAvisoCotizacion] = useState("")
   const [productos, setProductos] = useState<Producto[]>([])
   const [productoId, setProductoId] = useState("")
   const [clientes, setClientes] = useState<ClienteDb[] | null>(null)
@@ -121,8 +135,9 @@ export default function SimuladorCostosCotizacion() {
     return () => { vigente = false }
   }, [productoId])
 
-  const sucursal = sucursales?.find(({ bodega }) => clienteElegido === `bodega:${bodega.id}`)
-  const clienteId = sucursal?.bodega.cliente_id ?? clienteElegido ?? (productoId ? clienteProducto : "")
+  const sucursal = sucursales?.find(({ bodega }) => clienteCotizacion?.sucursalId
+    ? bodega.id === clienteCotizacion.sucursalId : clienteElegido === `bodega:${bodega.id}`)
+  const clienteId = clienteCotizacion?.id ?? sucursal?.bodega.cliente_id ?? clienteElegido ?? (productoId ? clienteProducto : "")
   const cliente = clientes?.find((fila) => fila.id === clienteId)
   const requiereSucursal = !sucursal && sucursales?.some(({ bodega }) => bodega.cliente_id === clienteId)
   const sucursalesCargadas = sucursales !== null
@@ -232,20 +247,98 @@ export default function SimuladorCostosCotizacion() {
   const ventaNeta = venta !== null && factorNeto !== null ? venta * factorNeto : null
   const utilidad = ventaNeta !== null && costoTotal !== null ? ventaNeta - costoTotal : null
   const margen = utilidad !== null && ventaNeta !== null && ventaNeta > 0 ? utilidad / ventaNeta : null
+  const costosCotizacion = lineas.length > 0
+    ? rubros.map((_, indice) => lineas.reduce((total, linea) => total + linea.costos[indice], 0))
+    : rubros
+  const costoTotalCotizacion = lineas.length > 0
+    ? costosCotizacion.reduce<number>((total, costo) => total + (costo ?? 0), 0) : costoTotal
+  const ventasNetasCotizacion = lineas.length > 0
+    ? lineas.reduce((total, linea) => total + importesLineaCotizacion(linea).total * (1 - linea.devolucion), 0)
+    : ventaNeta
+  const utilidadCotizacion = ventasNetasCotizacion !== null && costoTotalCotizacion !== null
+    ? ventasNetasCotizacion - costoTotalCotizacion : null
+  const margenCotizacion = utilidadCotizacion !== null && ventasNetasCotizacion !== null && ventasNetasCotizacion > 0
+    ? utilidadCotizacion / ventasNetasCotizacion : null
+  const totalComercial = lineas.reduce((total, linea) => total + importesLineaCotizacion(linea).total, 0)
   const costos: [string, number | null][] = [
-    ["Costo de MP y empaque", materialesPedido],
-    ["CIF", cifPedido],
-    ["MOD", manoObraPedido],
-    ["Gastos generales", gastosGeneralesPedido],
-    ["Gastos específicos", gastosEspecificosPedido],
-    ["Costo total", costoTotal],
+    ["Costo de MP y empaque", costosCotizacion[0]],
+    ["CIF", costosCotizacion[1]],
+    ["MOD", costosCotizacion[2]],
+    ["Gastos generales", costosCotizacion[3]],
+    ["Gastos específicos", costosCotizacion[4]],
+    ["Costo total", costoTotalCotizacion],
   ]
+
+  function agregarSku() {
+    const producto = productos.find((fila) => fila.id === productoId)
+    if (!producto || !unidadesValidas || precio === null || descuento === null || devolucion === null ||
+        costoTotal === null || !Number.isFinite(costoTotal)) {
+      setAvisoCotizacion("Selecciona el SKU y completa sus cantidades, precio y costos antes de añadirlo.")
+      return
+    }
+    if (lineas.some((fila) => fila.productoId === productoId && fila.id !== editandoId)) {
+      setAvisoCotizacion("Este SKU ya está en la cotización. Usa Editar para cambiarlo.")
+      return
+    }
+    const nombreCliente = sucursal ? `${cliente?.nombre} · ${sucursal.bodega.nombre}` : cliente?.nombre ?? ""
+    if (!clienteCotizacion) {
+      setClienteCotizacion({ id: clienteId ?? "", nombre: nombreCliente, sucursalId: sucursal?.bodega.id })
+      setClienteElegido(clienteId ?? "")
+      setDestinatario((actual) => actual || nombreCliente)
+    }
+    const linea: LineaCotizacion = {
+      id: editandoId ?? crypto.randomUUID(), productoId, codigo: producto.codigo, nombre: producto.nombre,
+      presentacion: materialesCatalogo?.panesPorUnidad && materialesCatalogo.panesPorUnidad > 1
+        ? `Presentación de ${materialesCatalogo.panesPorUnidad} panes` : "",
+      unidades, precio, descuento, devolucion,
+      valores: { ...valores, precio: String(precio) },
+      costos: rubros.map((costo) => costo ?? 0),
+    }
+    setLineas((actuales) => editandoId
+      ? actuales.map((fila) => fila.id === editandoId ? linea : fila) : [...actuales, linea])
+    setEditandoId(null)
+    setAvisoCotizacion("")
+  }
+
+  function editarSku(linea: LineaCotizacion) {
+    if (productoId !== linea.productoId) {
+      setReferencia(null)
+      setSucursales(null)
+      setErrorSucursales(false)
+      setPrecioFacturado(null)
+    }
+    setProductoId(linea.productoId)
+    setValores({ ...linea.valores })
+    setEditandoId(linea.id)
+    setAvisoCotizacion("Edita los campos del SKU y pulsa Actualizar SKU para guardar los cambios.")
+  }
+
+  function quitarSku(id: string) {
+    setLineas((actuales) => actuales.filter((fila) => fila.id !== id))
+    if (id === editandoId) setEditandoId(null)
+    if (lineas.length === 1) setClienteCotizacion(null)
+    setAvisoCotizacion("")
+  }
+
+  async function imprimir() {
+    try {
+      if (editandoId) throw new Error("Actualiza el SKU en edición antes de imprimir.")
+      const html = documentoCotizacion({
+        destinatario, fecha, dias: Number(vigencia), observaciones, lineas,
+        logo: new URL(`${import.meta.env.BASE_URL}cibuspan-one-logo.png`, window.location.origin).href,
+      })
+      await imprimirCotizacion(html)
+      setAvisoCotizacion("")
+    } catch (error) {
+      setAvisoCotizacion(error instanceof Error ? error.message : "No se pudo imprimir la cotización.")
+    }
+  }
 
   return (
     <section className="cotizacion">
       <style>{estilos}</style>
       <h2>Simulador de costos para cotizar</h2>
-      <p>Cotiza para un cliente nuevo con los costos del negocio y prueba distintos precios, descuentos y devoluciones.</p>
+      <p>Añade los SKU con sus cantidades y precios de venta. Puedes editar cada línea antes de imprimir.</p>
       {aviso && <p role="status">{aviso}</p>}
       <div className="cotizacion-campos">
         <label>Producto de referencia (opcional)
@@ -253,22 +346,24 @@ export default function SimuladorCostosCotizacion() {
             setProductoId(e.target.value)
             setReferencia(null)
             setClienteProducto(null)
-            if (sucursal) setClienteElegido(sucursal.bodega.cliente_id)
+            if (!clienteCotizacion && sucursal) setClienteElegido(sucursal.bodega.cliente_id)
             setSucursales(null)
             setErrorSucursales(false)
             setPrecioFacturado(null)
-            setValores((actual) => ({ ...actual, materiales: "", precio: undefined }))
+            setValores((actual) => ({ ...actual, materiales: "", precio: undefined, transporte: "" }))
+            setEditandoId(null)
           }}>
             <option value="">Ingresar costos manualmente</option>
             {productos.map((producto) => <option key={producto.id} value={producto.id}>{producto.codigo} · {producto.nombre}</option>)}
           </select>
         </label>
         <label>Cliente o sucursal
-          <select value={clienteElegido ?? clienteId ?? "__auto"} onChange={(e) => {
+          <select disabled={lineas.length > 0} value={clienteCotizacion ? "__cotizacion" : clienteElegido ?? clienteId ?? "__auto"} onChange={(e) => {
             if (e.target.value !== clienteId || sucursal) setPrecioFacturado(null)
             setValores((actual) => ({ ...actual, precio: undefined }))
             setClienteElegido(e.target.value)
           }}>
+            {clienteCotizacion && <option value="__cotizacion">{clienteCotizacion.nombre || "Cliente nuevo"}</option>}
             {clienteId === null && <option value="__auto" disabled>Selecciona un cliente</option>}
             <option value="">Sin cliente · promedio general</option>
             {sucursales?.map(({ bodega }) => {
@@ -335,6 +430,35 @@ export default function SimuladorCostosCotizacion() {
           )
         })}
       </div>
+      <div className="cotizacion-acciones">
+        <button type="button" onClick={agregarSku}>{editandoId ? "Actualizar SKU" : "Añadir SKU a la cotización"}</button>
+        {editandoId && <button type="button" onClick={() => { setEditandoId(null); setAvisoCotizacion("") }}>Cancelar edición</button>}
+      </div>
+      {avisoCotizacion && <p role="status">{avisoCotizacion}</p>}
+      <section className="cotizacion-documento">
+        <h3>Cotización para el cliente</h3>
+        <div className="cotizacion-campos">
+          <label>Dirigida a<input value={destinatario} onChange={(e) => setDestinatario(e.target.value)} placeholder="Empresa o nombre del destinatario" /></label>
+          <label>Fecha de emisión<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
+          <label>Vigencia en días<input type="number" min="1" step="1" value={vigencia} onChange={(e) => setVigencia(e.target.value)} /></label>
+          <label>Condiciones y observaciones<textarea value={observaciones} onChange={(e) => setObservaciones(e.target.value)} /></label>
+        </div>
+        <div className="cotizacion-tabla">
+          <table><thead><tr><th>SKU / Producto</th><th>Cantidad</th><th>Precio sin IVA</th><th>Descuento</th><th>Importe sin IVA</th><th>Acciones</th></tr></thead>
+            <tbody>{lineas.map((linea) => <tr key={linea.id}>
+              <td><strong>{linea.codigo}</strong> · {linea.nombre}<small>{linea.presentacion}</small></td>
+              <td>{linea.unidades.toLocaleString("es-EC")}</td><td>{monedaUnidad.format(linea.precio)}</td>
+              <td>{porcentaje.format(linea.descuento)}</td><td>{moneda.format(importesLineaCotizacion(linea).total)}</td>
+              <td><button type="button" onClick={() => editarSku(linea)}>Editar</button>{" "}
+                <button type="button" onClick={() => quitarSku(linea.id)}>Quitar</button></td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        {lineas.length === 0 ? <p>Añade el primer SKU para preparar el documento.</p>
+          : <p><strong>Total de venta sin IVA {moneda.format(totalComercial)}</strong></p>}
+        <button type="button" disabled={lineas.length === 0 || !!editandoId} onClick={() => void imprimir()}>Imprimir cotización / Guardar PDF</button>
+        <small className="cotizacion-nota">El documento incluye cantidades, precios, descuentos y condiciones comerciales. Las devoluciones previstas se usan para estimar el margen. La cotización se conserva mientras esta pantalla permanezca abierta.</small>
+      </section>
       {estadoBase && <p role="status">{estadoBase}</p>}
       {Math.abs(gastosSinAsignar) > 0.05 && <p role="status">
         Los gastos específicos del balance difieren en {moneda.format(Math.abs(gastosSinAsignar))} de los asignados en el Libro Mayor.
@@ -342,26 +466,26 @@ export default function SimuladorCostosCotizacion() {
       {clienteId && gastosAsignados !== 0 && ventasCliente <= 0 && <p role="status">
         El cliente tiene gastos específicos asignados y faltan unidades facturadas para repartirlos.
       </p>}
-      <h3>Resumen del pedido</h3>
+      <h3>{lineas.length > 0 ? "Costos y margen de la cotización" : "Costos y margen del SKU en edición"}</h3>
       {base && <small>Base contable de {mesBalance.format(new Date(base.periodo + "T00:00:00Z"))}
         {base.archivos.length > 0 && (" · " + base.archivos.join(", "))}</small>}
       <dl className="cotizacion-resultados" aria-live="polite">
         {costos.map(([etiqueta, valor]) => (
           <div key={etiqueta}><dt>{etiqueta}</dt>
             <dd>{valor === null ? "—" : moneda.format(valor)}</dd>
-            {etiqueta === "Gastos específicos" && transportePedido !== null && <small>Flete aplicado {moneda.format(transportePedido)}</small>}
-            {etiqueta === "Costo total" && valor !== null && unidadesValidas && <small>{monedaUnidad.format(valor / unidades)} por unidad</small>}
+            {lineas.length === 0 && etiqueta === "Gastos específicos" && transportePedido !== null && <small>Flete aplicado {moneda.format(transportePedido)}</small>}
+            {lineas.length === 0 && etiqueta === "Costo total" && valor !== null && unidadesValidas && <small>{monedaUnidad.format(valor / unidades)} por unidad</small>}
           </div>
         ))}
         <div><dt>Margen</dt>
-          <dd className={utilidad !== null && utilidad < 0 ? "cotizacion-perdida" : undefined}>
-            {utilidad === null ? "—" : moneda.format(utilidad)}
+          <dd className={utilidadCotizacion !== null && utilidadCotizacion < 0 ? "cotizacion-perdida" : undefined}>
+            {utilidadCotizacion === null ? "—" : moneda.format(utilidadCotizacion)}
           </dd>
           <small>
-            {margen === null ? "—" : porcentaje.format(margen)}
+            {margenCotizacion === null ? "—" : porcentaje.format(margenCotizacion)}
             {" sobre ventas netas"}
           </small>
-          {margen !== null && objetivo !== null && objetivo < 1 && <small>
+          {lineas.length === 0 && margen !== null && objetivo !== null && objetivo < 1 && <small>
             {margen + 1e-10 >= objetivo ? "Alcanza el margen mínimo" : "Por debajo del margen mínimo"}
           </small>}
         </div>
@@ -380,4 +504,12 @@ const estilos = `
   .cotizacion-resultados{margin:20px 0 0}.cotizacion-resultados>div{padding:12px;border-radius:8px;background:#f8f5f3}
   .cotizacion-resultados dt{font-size:12px}.cotizacion-resultados dd{margin:4px 0 0;font-size:20px;font-weight:750;color:#051142}
   .cotizacion-resultados .cotizacion-perdida{color:#a11f29}
+  .cotizacion-acciones{display:flex;gap:10px;margin:18px 0}
+  .cotizacion button{padding:9px 14px;border:1px solid #bcc5d8;border-radius:7px;background:#051142;color:white;cursor:pointer}
+  .cotizacion button:disabled{opacity:.5;cursor:default}
+  .cotizacion-documento{margin-top:24px;padding-top:12px;border-top:1px solid #d9d0cc}
+  .cotizacion textarea{min-height:70px;padding:8px;border:1px solid #d9d0cc;border-radius:7px;font:inherit;resize:vertical}
+  .cotizacion-tabla{overflow-x:auto;margin-top:20px}.cotizacion table{width:100%;border-collapse:collapse;text-align:left}
+  .cotizacion th,.cotizacion td{padding:10px;border-bottom:1px solid #ddd;vertical-align:top}
+  .cotizacion td small{display:block}.cotizacion-nota{display:block;margin-top:10px}
 `

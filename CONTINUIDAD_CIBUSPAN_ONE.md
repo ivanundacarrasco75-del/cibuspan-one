@@ -1,5 +1,9 @@
 # Continuidad de CIBUSPAN ONE
 
+Estado de publicación de cotizaciones múltiples, 30/11/2026. Pasaron `npm run build` con Supabase operativo y las tres pruebas del documento. El envío a main y el despliegue fueron rechazados por la revisión automática de permisos, que requiere autorización explícita del usuario para publicar esta nueva función. Publicación pendiente.
+
+Cotización de varios SKU, 30/11/2026. El simulador permite añadir, editar y quitar SKU con cantidades, precios y descuentos por línea. Conserva un cliente o sucursal común durante la cotización y aplica los precios y costos existentes al preparar cada línea. El resumen agrega MP y empaque, CIF, MOD, gastos generales, específicos y margen. El documento imprimible usa el logo oficial, destinatario editable, emisión, vigencia en días y condiciones. Inicia con 15 días de vigencia editables. El total comercial muestra precios sin IVA y descuentos de venta. Las devoluciones previstas se usan en el margen interno. El borrador dura mientras la pantalla siga abierta. Cambio de frontend sin SQL nuevo. Se verificaron el flujo de dos SKU, edición de precios, duplicados, eliminación y tres pruebas de importes, vigencia y validación del documento. La inspección visual con navegador quedó pendiente por falta de Chrome y bloqueo de apertura de archivos locales en el navegador integrado.
+
 29/11/2026, **Producción de micros con consumos y entrada de mezcla**.
 Sobre main `e246d74`. Iván solicita otra tarjeta de Producción para registrar micros
 y autoriza publicarla. Nueva Producción de micros: receta vigente, cantidad,
