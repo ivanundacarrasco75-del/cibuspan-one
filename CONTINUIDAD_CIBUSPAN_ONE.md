@@ -27,7 +27,15 @@ Archivos: HistorialCuentasCompras.tsx, FinanzasPagosCompras.tsx,
 finanzasComprasRepository.ts, pruebas/verificar_historial_cuentas_sql.mjs,
 la migración nueva y esta guía. Build final correcto. Regresión Chrome del flujo
 de nómina/abonos semanales correcta con fecha fija del escenario, sin operaciones
-reales. Instalación y publicación pendientes.
+reales. SQL nuevo instalado con db query --linked --file y sólo 202612010001
+registrada aplicada después del éxito; no se reinstalaron migraciones antiguas.
+Consulta autenticada real de iunda: siete cuentas actuales y 20 registros históricos
+tras excluir la copia idéntica de Kywi, 17 sin fecha de emisión y dos anulaciones.
+Conservadas las huellas de cuentas, pagos, planes, SRI, Excel, manuales, perfiles,
+permisos y todas las definiciones de vistas. Fuente `973c500` publicada en Pages,
+despliegue `3c633726`. Verificación pública correcta: SHA-256 de los 50 archivos
+seleccionados, incluido TablasCobros compartido y los módulos vigentes de Dashboard,
+Compras, Finanzas, Stock, Micros y Cotizaciones; Supabase operativo, R2 y firma.
 
 01/12/2026, **Jorge Donoso: primera quincena de octubre corregida con abono**.
 Sobre main `8d76e1a`. Iván indica que los 600 ingresados eran un abono y confirma
