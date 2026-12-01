@@ -26,14 +26,30 @@ diagnósticos financieros sólo en directorios privados ignorados por Git.
 Cinco pruebas SQL/parser correctas. Ensayo PostgreSQL con instantánea real y Excel:
 1.338 filas P válidas de 2026, 529 históricas nuevas, 741 representadas en cuentas,
 68 repeticiones identificadas; octubre final 112 / 56.990,46. Nueve filas requieren
-revisión (sin fecha o importe positivo); quince valores con decimales adicionales
-se expresan en centavos y un pago sin beneficiario se conserva identificado así.
+revisión (sin fecha o importe positivo); doce valores con decimales adicionales
+se expresan en centavos y cuatro pagos sin beneficiario se conservan identificados así.
 Chrome simulado correcto con lectura del Excel real: 1.338 filas, vista previa100,
 reintento idéntico tras respuesta perdida, no ejecuta pagos, reporte112, PDF112,
 descarga Excel, móvil y MP. Build correcto. Archivos: ReportesFinanzas.tsx,
 reportesFinanzas.css, reportesFinanzasRepository.ts, reportesFinanzas.ts,
 ImportarHistorialDesembolsos.tsx, desembolsosExcel.ts, prueba nueva y SQL nuevo,
-además de esta guía. Instalación, carga real y publicación pendientes.
+además de esta guía. Instalado exclusivamente el SQL nuevo mediante db query
+--linked --file y registrada aplicada sólo 202612010002 tras el éxito. Carga real
+en una transacción con contexto iunda, comprobación de origen y conservación de
+todas las cuentas dentro de la transacción. Relectura authenticated tras COMMIT:
+octubre 112 / 56.990,46; año 1.321 / 590.599,09, incluido el historial recuperado
+y los pagos actuales (la cifra anual no es el total bruto del archivo duplicado).
+Huellas externas conservadas: Excel, SRI, manuales, pagos operativos, perfiles,
+permisos y todas las vistas. Planes y cuentas difieren entre las lecturas externas:
+auditoría confirma programación/retiro concurrente de tsamaniego, incluido envío
+a las 12:49:54, anterior a nuestra carga 12:51:12. Se conservó su trabajo; no se
+revirtieron planes. La carga no ejecuta DML sobre cuentas, planes ni pagos reales.
+Fuente `1640e0c` publicada en Pages, despliegue `ee66f224`. Comprobación pública
+correcta: SHA-256 de los 50 archivos seleccionados, incluyendo Reportes y los
+módulos vigentes de Finanzas, Compras, Dashboard, Stock, Micros y Cotizaciones;
+Supabase operativo, R2 y firma conservados. Sin pendientes de instalación ni
+publicación. Las nueve filas sin fecha/importe positivo del archivo siguen para
+revisión de su fuente; no se inventaron fechas ni salidas bancarias.
 
 01/12/2026, **Búsqueda de Cuentas incluye pagos de meses anteriores**.
 Sobre main `7bee51f`. Iván busca UNDA IVAN y sólo ve siete registros actuales.
