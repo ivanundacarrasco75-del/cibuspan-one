@@ -1,5 +1,40 @@
 # Continuidad de CIBUSPAN ONE
 
+01/12/2026, **Reporte de todos los desembolsos e historial completo del Excel**.
+Sobre main `8d937fd`. Iván detecta octubre incompleto y pide todos los pagos de
+cualquier índole y publicación. PDF real: 63 pagos por 29.797,71; Excel aportado:
+112 por 56.990,46. Los 63 coinciden en fecha/importe/referencia; faltan 49 por
+27.192,75 (nómina, préstamos, convenios, IESS y otros). La carga del 17/11 sólo
+incorporó compras 2026. Los abonos anteriores terminan en agosto y no contienen
+esos pagos de octubre. Se encontró el Excel original en Downloads, misma huella
+b1fc6ea943962a98948c5692e9ed5954c67eed2ed7941052724c8c8708d0c68a.
+Nuevo historial separado de desembolsos y cargas (202612010002), sin crear
+cuentas por pagar ni ejecutar pagos. Todos los tipos por fecha de transferencia;
+sin exigir factura/fecha de emisión. Importación P del año elegido, centavos,
+referencias y procedencia, permisos de Cuentas y auditoría. Reintentos por huella,
+hoja/año y detalle idéntico; repeticiones exactas con referencia se cuentan una vez.
+Sin referencia se conservan por fila. Las filas originales del mismo archivo ya
+vinculadas a Compras dejan prevalecer sus pagos/correcciones/anulaciones actuales;
+no se resucitan abonos del archivo. Coincidencia estricta con un pago operativo
+también evita repetirlo. Reporte suma actuales e histórico de otros desembolsos.
+No importa depósitos como salidas ni interpreta retenciones/cruces/programaciones
+como dinero nuevo. Cargos que sólo consten en el banco aún requieren incorporar
+su detalle al historial: no se afirma que el Excel contenga todo el estado bancario.
+Botón en Reportes para Excel completo, año, vista previa, avisos y confirmación;
+conserva MP, descargas, PDF, paginación y bloqueo/reintento. Fuentes originales y
+diagnósticos financieros sólo en directorios privados ignorados por Git.
+Cinco pruebas SQL/parser correctas. Ensayo PostgreSQL con instantánea real y Excel:
+1.338 filas P válidas de 2026, 529 históricas nuevas, 741 representadas en cuentas,
+68 repeticiones identificadas; octubre final 112 / 56.990,46. Nueve filas requieren
+revisión (sin fecha o importe positivo); quince valores con decimales adicionales
+se expresan en centavos y un pago sin beneficiario se conserva identificado así.
+Chrome simulado correcto con lectura del Excel real: 1.338 filas, vista previa100,
+reintento idéntico tras respuesta perdida, no ejecuta pagos, reporte112, PDF112,
+descarga Excel, móvil y MP. Build correcto. Archivos: ReportesFinanzas.tsx,
+reportesFinanzas.css, reportesFinanzasRepository.ts, reportesFinanzas.ts,
+ImportarHistorialDesembolsos.tsx, desembolsosExcel.ts, prueba nueva y SQL nuevo,
+además de esta guía. Instalación, carga real y publicación pendientes.
+
 01/12/2026, **Búsqueda de Cuentas incluye pagos de meses anteriores**.
 Sobre main `7bee51f`. Iván busca UNDA IVAN y sólo ve siete registros actuales.
 Lectura real confirma esos siete y 21 registros en el antiguo módulo de facturas,

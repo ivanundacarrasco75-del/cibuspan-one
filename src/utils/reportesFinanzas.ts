@@ -3,7 +3,7 @@ export type ColumnaReporte = { campo: string; titulo: string; formato?: "dinero"
 export const reportesFinanzas: Record<TipoReporteFinanzas, { titulo: string; descripcion: string; columnas: ColumnaReporte[] }> = {
   PAGOS: {
     titulo: "Pagos realizados",
-    descripcion: "Filtra por fecha del pago. Incluye los pagos de las cuentas consolidadas y anticipos desembolsados. Los cruces de anticipos, retenciones y pagos solo programados no son salidas nuevas de dinero.",
+    descripcion: "Todos los desembolsos registrados por fecha de pago: proveedores, nómina, préstamos, IESS, impuestos, anticipos y otros conceptos, con o sin factura y aunque sea de otro año. Incluye el historial completo importado y los pagos operativos, sin repetirlos. Las retenciones, cruces de anticipos y pagos solo programados no son salidas nuevas de dinero. Para incluir cargos que solo consten en el banco, incorpora su detalle al historial de pagos.",
     columnas: [
       { campo: "fecha_pago", titulo: "Fecha de pago" }, { campo: "proveedor", titulo: "Proveedor / beneficiario" },
       { campo: "numero_documento", titulo: "Documento" }, { campo: "concepto", titulo: "Concepto" },
