@@ -14,6 +14,7 @@ import CorreccionImportesExcel from "../components/CorreccionImportesExcel"
 import LiquidarAnticipoRetencion from "../components/LiquidarAnticipoRetencion"
 import QuitarCuentaNomina from "../components/QuitarCuentaNomina"
 import CorregirMontoNomina from "../components/CorregirMontoNomina"
+import HistorialCuentasCompras from "../components/HistorialCuentasCompras"
 import type { ResultadoCargaNomina } from "../repositories/nominaRepository"
 import { etiquetaAgrupacion } from "../utils/dashboardPeriodos"
 import { useColumnasAjustables } from "../hooks/useColumnasAjustables"
@@ -486,6 +487,9 @@ export default function FinanzasPagosCompras({ semanal, cambiarPantalla, puedeAb
               <button type="button" onClick={() => void cargarMas()}>Reintentar</button>
             </>}
           </div>
+          {buscar.trim() && <HistorialCuentasCompras buscar={buscar} deshabilitado={ocupado}
+            habilitado={!tipo && !pendientes && !sinSemana && !semanaPago && !documentosCarga} revision={revision}
+            verTodos={() => { if (ocupado) return; setTipo(""); setPendientes(false); setSinSemana(false); setSemanaPago(""); setDocumentosCarga(undefined) }} />}
           <section className="fin-pagos-seleccion" aria-labelledby="pagos-seleccionados">
             <h2 id="pagos-seleccionados">Documentos seleccionados</h2>
             <form onSubmit={enviarSeleccion}>

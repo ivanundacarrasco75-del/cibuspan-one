@@ -1,5 +1,34 @@
 # Continuidad de CIBUSPAN ONE
 
+01/12/2026, **Búsqueda de Cuentas incluye pagos de meses anteriores**.
+Sobre main `7bee51f`. Iván busca UNDA IVAN y sólo ve siete registros actuales.
+Lectura real confirma esos siete y 21 registros en el antiguo módulo de facturas,
+incluidas quincenas de enero-julio, abonos, reembolsos y dos anulaciones. Roles
+importados enero-septiembre son devengo/descuentos, no se interpretan como pagos.
+Nuevo RPC de sólo lectura fin_buscar_historial_cuentas (202612010001) requiere
+Cuentas por pagar, perfil activo y respeta denegaciones. Busca todas las palabras,
+en cualquier orden y sin tildes, también en referencias/notas de abonos. Conserva
+fechas de emisión ausentes, fecha de pago real, estados, importes y referencias.
+Excluye una representación actual sólo con proveedor/documento/fecha e importes
+completos idénticos; no vincula ni borra datos y no deduce pagos por un total igual.
+Al buscar en Todos los tipos/semanas, sin Sólo con saldo ni lote de nómina, aparece
+debajo de las cuentas un historial con columnas ajustables, ventana desplazable,
+páginas de 40, detalle de pagos/procedencia y azul para PAGADA. Otros filtros ofrecen
+Buscar en todos los registros para incluirlo expresamente. No hay selección ni
+acciones de pago/programación en el historial. Error/reintento o carga de ese panel
+no borra las cuentas actuales. El buscador operativo y la proyección financiera
+se conservan: no se crean cuentas por pagar ni se vuelven a sumar gastos/pagos.
+Tres pruebas SQL aisladas correctas: nombres invertidos/tildes, meses sin emisión,
+referencias, exclusión estricta de representación actual, anulaciones, permisos,
+anónimo/inactivo y conservación de fuentes/cuentas/pagos. Chrome simulado correcto:
+40+5 registros, reinicio de página al buscar, detalle, azul, anchos, restauración
+de filtros, fallo del historial sin perder cuentas actuales, reintento y móvil.
+Archivos: HistorialCuentasCompras.tsx, FinanzasPagosCompras.tsx,
+finanzasComprasRepository.ts, pruebas/verificar_historial_cuentas_sql.mjs,
+la migración nueva y esta guía. Build final correcto. Regresión Chrome del flujo
+de nómina/abonos semanales correcta con fecha fija del escenario, sin operaciones
+reales. Instalación y publicación pendientes.
+
 01/12/2026, **Jorge Donoso: primera quincena de octubre corregida con abono**.
 Sobre main `8d76e1a`. Iván indica que los 600 ingresados eran un abono y confirma
 1.250 como total correcto al preguntarle expresamente por octubre. Consulta real:

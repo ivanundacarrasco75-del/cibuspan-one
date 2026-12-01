@@ -29,6 +29,21 @@ export type SeleccionCompra = { id: string; monto: string; verificado: boolean }
 
 export const CUENTAS_POR_PAGINA = 40
 
+export type CuentaHistorica = {
+  id: string; fecha_emision: string | null; fecha_pago: string | null; documento: string | null;
+  proveedor: string; concepto: string | null; total: number; neto: number; abonado: number;
+  saldo: number; estado: string; archivo: string | null; hoja: string | null; fila: number | null;
+  pagos: { id: string; fecha: string | null; valor: number; documento: string | null; notas: string | null }[]
+}
+export async function buscarHistorialCuentas(buscar: string, pagina = 0) {
+  const { data, error, count } = await supabase.rpc("fin_buscar_historial_cuentas", { p_buscar: buscar }, { count: "exact" })
+    .select("*").order("fecha_pago", { ascending: false, nullsFirst: false })
+    .order("fecha_emision", { ascending: false, nullsFirst: false }).order("id")
+    .range(pagina * CUENTAS_POR_PAGINA, (pagina + 1) * CUENTAS_POR_PAGINA - 1)
+  if (error) throw error
+  return { filas: (data ?? []) as CuentaHistorica[], total: count ?? 0 }
+}
+
 export function estadoImportes(cuenta: CuentaCompra) {
   return Object.fromEntries((["subtotal", "iva", "total", "retencion", "neto", "pagado"] as const)
     .map(campo => [campo, cuenta[campo] === null ? null : Number(cuenta[campo])]))
