@@ -1,5 +1,27 @@
 # Continuidad de CIBUSPAN ONE
 
+01/12/2026, **Jorge Donoso: primera quincena de octubre corregida con abono**.
+Sobre main `8d76e1a`. Iván indica que los 600 ingresados eran un abono y confirma
+1.250 como total correcto al preguntarle expresamente por octubre. Consulta real:
+cuenta de octubre por 600 completamente pagada, único abono de 600 del 27/11,
+referencia 126420429 y plan histórico ejecutado. Existe otra cuenta de noviembre
+por 1.250, creada hoy por tsamaniego; permanece intacta, es un periodo distinto.
+Se empleó la función instalada fin_corregir_monto_nomina, sin crear/reinstalar SQL:
+total de octubre 600 →1.250, pagado 600, saldo 650. Misma obligación, responsable,
+motivo y valores anteriores/nuevos en auditoría. Pagos, planes, otras cuentas y
+propuestas idénticos antes/después dentro de la transacción. No se anuló, repitió
+ni registró ningún desembolso, ni se programaron los 650. Sin semana activa y sin
+propuesta anterior para octubre, Cuentas propone su saldo de 650 y permite elegirlo.
+El total se corrige con Corregir monto; Pagos nómina sigue siendo el monto que se
+quiere pagar ahora, conserva el total/abonos y permite preparar otro pago del saldo.
+No retirar ni recrear una obligación que ya tiene un abono real.
+Tres pruebas de corrección SQL aisladas correctas (auditoría/reintento, protección
+de pagos, concurrencia, programación y permisos). Sólo cambia esta documentación
+en el repositorio; scripts/evidencias financieras guardados en diagnósticos privados.
+Relectura authenticated tras COMMIT confirma total 1.250, abono 600, saldo 650 y
+referencia original única. Build del main vigente correcto, sin volver a publicar.
+Sin cambios de código de aplicación ni necesidad de otra publicación.
+
 30/11/2026, **Resumen de Stock PT en formato de hoja de bodega**.
 Sobre main `1ad4a33`. Iván solicita generar el resumen desde Stock bodega con el
 formato de la foto, sin Rechazo. Confirma Empacado automático y corrige siglas:
