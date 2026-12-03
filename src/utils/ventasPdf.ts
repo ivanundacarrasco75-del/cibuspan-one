@@ -291,22 +291,34 @@ export async function leerArchivoVentasPdf(
         )
       }
 
+      const yContinuacion = Math.min(ultimaFilaAnterior.y, ...ultimaFilaAnterior.items
+        .filter(item => item.x >= 49 && item.x < 406).map(item => item.y)) - 4
       ultimaFilaAnterior.items.push(
         ...continuacionInicial.map((item) => ({
           ...item,
-          y: ultimaFilaAnterior!.y - 4,
+          y: yContinuacion,
         })),
       )
     }
     if (continuacionAnterior.length > 0 && filasPagina[0]) {
+      const yContinuacion = Math.max(filasPagina[0].y, ...filasPagina[0].items
+        .filter(item => item.x >= 49 && item.x < 406).map(item => item.y)) + 4
       filasPagina[0].items.push(
         ...continuacionAnterior.map((item) => ({
           ...item,
-          y: filasPagina[0].y + 4,
+          y: yContinuacion,
         })),
       )
     }
     continuacionAnterior = continuacionAlFinal(items, filasPagina)
+    // El inicio de la fila siguiente puede estar a menos de 18 puntos del
+    // último ancla. Pertenece a la página siguiente, no a la última factura.
+    // Dejarlo en ambas filas corrompe comprobante/cliente y descarta la factura.
+    const ultimaFilaPagina = filasPagina.at(-1)
+    if (ultimaFilaPagina && continuacionAnterior.length > 0) {
+      const itemsContinuacion = new Set(continuacionAnterior)
+      ultimaFilaPagina.items = ultimaFilaPagina.items.filter(item => !itemsContinuacion.has(item))
+    }
     filasDocumento.push(...filasPagina)
     ultimaFilaAnterior = filasPagina.at(-1) ?? ultimaFilaAnterior
   }

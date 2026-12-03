@@ -1,5 +1,34 @@
 # Continuidad de CIBUSPAN ONE
 
+03/12/2026, **Tuti 17047: fila omitida al cambiar de página en Ventas PDF**.
+Sobre main `6625121`. Iván adjunta reporte Tuti septiembre emitido hoy: 18
+facturas, 39.883,20; la base sólo tenía 17 y faltaba 002-001-000017047.
+Se encontró también en el PDF original VENTAS SEP 2026.pdf usado el 30/09:
+fila340, página9, 27/09/2026, SKU7868304262219T, 1.200 unidades x1,60 =1.920.
+Reproducción en Chrome: lector reconoce388 de392 y omite esa factura. El inicio
+de la fila siguiente al pie entra por proximidad en la última factura y corrompe
+su comprobante/cliente. Se retira esa continuación de la última fila antes de
+trasladarla; colas y prefijos se ordenan después/antes de todo su bloque real,
+en vez de sólo cuatro puntos respecto al ancla. Soluciona también una cola
+que quedaba antes del prefijo al final de otra página. Ahora lee392, sin avisos.
+Las388 líneas existentes coinciden exactamente en todos los campos. Dos pruebas
+de regresión con texto PDF sintético ejecutan el lector público y comprueban ambos
+extremos del salto, nombres, comprobantes y cantidades/importes. Sin datos del
+usuario versionados. PDF real revisado, texto/imagen y evidencias sólo privadas.
+Recuperada únicamente17047 con com_importar_ventas existente: una línea nueva,
+cero actualizaciones, responsable iunda y auditoría con motivo/huella/fuente.
+Ensayo revertido y carga definitiva con comprobación atómica de conservación de
+todas las demás ventas, aplicaciones y depósitos. No se registró cobro ni se
+supuso depósito/retención emitida. Tuti septiembre18 /39.883,20; nueva fuente
+válida1920 y el flujo existente propone total sin IVA/retención y plazo de60 días.
+Otros tres SKU omitidos detectados en el mismo original quedan pendientes de
+revisar por su efecto sobre conciliaciones existentes, sin modificarlos:
+17031/7868304276308 Favorita79,50; 17042/7868304276285 Favorita66,96;
+17060/7868304262189 El Rosado14,08. No reimportar todo el mes sin esa revisión.
+Cambian ventasPdf.ts, pruebas/verificar_ventas_pdf_saltos.mjs y esta guía.
+Sin SQL nuevo ni reinstalación de funciones. Build final correcto y lectura
+authenticated tras COMMIT confirma18 /39.883,20 y17047 por1.920. Publicación pendiente.
+
 01/12/2026, **Reporte de todos los desembolsos e historial completo del Excel**.
 Sobre main `8d937fd`. Iván detecta octubre incompleto y pide todos los pagos de
 cualquier índole y publicación. PDF real: 63 pagos por 29.797,71; Excel aportado:
