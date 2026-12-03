@@ -27,7 +27,12 @@ revisar por su efecto sobre conciliaciones existentes, sin modificarlos:
 17060/7868304262189 El Rosado14,08. No reimportar todo el mes sin esa revisión.
 Cambian ventasPdf.ts, pruebas/verificar_ventas_pdf_saltos.mjs y esta guía.
 Sin SQL nuevo ni reinstalación de funciones. Build final correcto y lectura
-authenticated tras COMMIT confirma18 /39.883,20 y17047 por1.920. Publicación pendiente.
+authenticated tras COMMIT confirma18 /39.883,20 y17047 por1.920. Fuente `6de5c09`
+publicada en Pages, despliegue `2ccbc7d4`; comprobación pública correcta:
+SHA-256 de52 archivos, incluidos VentasClienteSku/ventasRepository y los módulos
+vigentes de Finanzas, Compras, Dashboard, Stock, Micros y Cotizaciones. Supabase
+operativo, R2 y firma conservados. Sin pendientes de publicación. Queda sólo la
+revisión de las tres líneas de otros clientes documentadas arriba.
 
 01/12/2026, **Reporte de todos los desembolsos e historial completo del Excel**.
 Sobre main `8d937fd`. Iván detecta octubre incompleto y pide todos los pagos de
