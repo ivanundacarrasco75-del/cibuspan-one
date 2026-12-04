@@ -15,9 +15,19 @@ Detalle, importes, huella y orden comprobado quedan exclusivamente en
 diagnosticos_privados/flujo_noviembre, ignorado por Git. Archivo fuente sin cambios.
 No se confrontaron movimientos con la base ni se importó/concilió/pagó nada:
 esto valida integridad del extracto, no la clasificación de cada movimiento.
-Se prepara publicación de la tarjeta ya probada, todavía en construcción;
-desarrollo funcional de libro bancario y flujo real/proyectado sigue pendiente.
-Estado de publicación se actualizará sólo tras comprobar el dominio público.
+Publicación final comprobada: fuente main `12e3608`, despliegue `05393526`.
+Dominio principal: SHA-256 idéntico de 137 archivos, incluido FinanzasResumen
+con Flujo de caja y los módulos actuales; Supabase operativo eodcwkuexldsbomflthe,
+Auth 200, R2 y firma correctos. Build final correcto. Se conservó la corrección
+concurrente `719b976` de Nómina al integrar main, sin sobrescribirla.
+Incidencia corregida: primera compilación usó .env.local antiguo (mknt...);
+despliegue `d82be076` retirado mediante rollback a `7cd87cde` al detectarlo.
+Luego se recuperó configuración pública operativa de la app restaurada y se
+compiló con variables temporales; nunca usar .env.local como destino implícito.
+No se ejecutaron escrituras SQL ni cambios en permisos/configuración de R2.
+La tarjeta sigue en construcción; no importa extractos ni calcula flujos aún.
+Sin recorrido de sesión autenticada; se verificó contenido público publicado.
+Desarrollo funcional de libro bancario y flujo real/proyectado sigue pendiente.
 
 04/12/2026, **Entrada de Flujo de caja y requisitos de desarrollo**.
 Sobre HEAD `f444ace`, sin cambios locales previos. Iván solicita tarjeta en
