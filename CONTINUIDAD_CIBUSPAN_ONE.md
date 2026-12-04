@@ -1,5 +1,31 @@
 # Continuidad de CIBUSPAN ONE
 
+04/12/2026, **Recuperación de sesión al consultar depósitos y conciliación**.
+Sobre main `5719c9d`. Captura de Iván: permission denied for function
+fin_cxc_consultar_depositos. Diagnóstico remoto de sólo lectura: authenticated
+conserva EXECUTE; anon no. Iunda y tsamaniego conservan acceso autorizado. Con
+contexto authenticated de iunda se consultan312 depósitos y18 facturas Tuti de
+septiembre. Existen392 aplicaciones y398 confirmaciones de factura. La captura
+es compatible con consulta que llegó sin el rol autenticado, no demuestra una
+revocación del permiso de usuario. No se inspeccionó el token privado del usuario.
+No se cambiaron permisos, funciones, tablas ni movimientos bancarios.
+Nuevo helper consultaConSesion para lecturas de facturas, depósitos e historial
+de cobros. Comprueba sesión, ante401/JWT o42501 técnico renueva y reintenta una
+vez la misma consulta. Solicitudes paralelas comparten renovación; errores tardíos
+usan el token ya renovado. Verifica misma identidad antes/después; al cambiar
+usuario o fallar refresh no muestra datos de otra cuenta. Denegaciones de negocio
+y errores de red no se reintentan. Error persistente indica volver a ingresar o
+revisar permisos, sin mostrar el nombre técnico de la función. Escrituras de
+pagos, conciliaciones y anulaciones permanecen fuera de este mecanismo.
+Seis pruebas correctas: sesión válida, rol/JWT, filtros idénticos, concurrencia,
+error tardío, permisos reales, red, refresh fallido, cambio de usuario y límite de
+intentos. Chrome simulado con SDK Supabase real:42501 simultáneo en facturas y
+depósitos, una renovación/requests con token nuevo, filtros conservados, datos
+recuperados, error persistente comprensible y Actualizar posterior correcto; cero
+escrituras y cero errores JS. Build correcto. Archivos: consultaConSesion.ts,
+cobrosRepository.ts, pruebas/verificar_consulta_con_sesion.mjs y esta guía.
+Sin SQL nuevo ni cambios en permisos. Publicación pendiente.
+
 03/12/2026, **Tuti 17047: fila omitida al cambiar de página en Ventas PDF**.
 Sobre main `6625121`. Iván adjunta reporte Tuti septiembre emitido hoy: 18
 facturas, 39.883,20; la base sólo tenía 17 y faltaba 002-001-000017047.

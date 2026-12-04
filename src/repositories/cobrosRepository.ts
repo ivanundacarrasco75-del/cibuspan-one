@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase"
+import { consultaConSesion } from "../lib/consultaConSesion"
 export type FacturaCobro = { comprobante: string; fecha_emision: string; cliente: string; subtotal_importado: number; huella: string; fuente_valida: boolean; total: number | null; vencimiento: string | null; revision: number; verificada: boolean; cobrado: number; retenido: number; ajustado?: number; saldo: number | null }
 export type DepositoCobro = { id: string; banco: string; referencia: string; fecha: string; monto: number; ordenante: string; observaciones: string; anulado: boolean; aplicado: number; disponible: number }
 export type NuevoDeposito = { id: string; banco: string; referencia: string; fecha: string; monto: string; ordenante: string; observaciones: string }
@@ -8,7 +9,7 @@ export type ConciliacionCobro = { id: string; deposito: string | null; filas: Di
 export async function consultarFacturasCobro(desde: string, hasta: string, buscar: string) {
   const filas: FacturaCobro[] = []
   for (let inicio = 0; ; inicio += 500) {
-    const { data, error } = await supabase.rpc("fin_cxc_consultar", { p_desde: desde, p_hasta: hasta, p_buscar: buscar }).select("*").order("fecha_emision").order("comprobante").range(inicio, inicio + 499)
+    const { data, error } = await consultaConSesion(supabase.auth, () => supabase.rpc("fin_cxc_consultar", { p_desde: desde, p_hasta: hasta, p_buscar: buscar }).select("*").order("fecha_emision").order("comprobante").range(inicio, inicio + 499), "facturas por cobrar")
     if (error) throw error
     filas.push(...data as FacturaCobro[]); if (data.length < 500) return filas
   }
@@ -16,13 +17,13 @@ export async function consultarFacturasCobro(desde: string, hasta: string, busca
 export async function consultarDepositosCobro() {
   const filas: DepositoCobro[] = []
   for (let inicio = 0; ; inicio += 500) {
-    const { data, error } = await supabase.rpc("fin_cxc_consultar_depositos").select("*").order("fecha", { ascending: false }).order("id").range(inicio, inicio + 499)
+    const { data, error } = await consultaConSesion(supabase.auth, () => supabase.rpc("fin_cxc_consultar_depositos").select("*").order("fecha", { ascending: false }).order("id").range(inicio, inicio + 499), "depósitos recibidos")
     if (error) throw error
     filas.push(...data as DepositoCobro[]); if (data.length < 500) return filas
   }
 }
 export async function historialCobro(comprobante: string) {
-  const { data, error } = await supabase.rpc("fin_cxc_historial", { p_comprobante: comprobante })
+  const { data, error } = await consultaConSesion(supabase.auth, () => supabase.rpc("fin_cxc_historial", { p_comprobante: comprobante }), "detalle de cobros")
   if (error) throw error
   return data as AplicacionCobro[]
 }
