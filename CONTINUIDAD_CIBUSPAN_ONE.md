@@ -1,5 +1,26 @@
 # Continuidad de CIBUSPAN ONE
 
+04/12/2026, **Entrada de Flujo de caja y requisitos de desarrollo**.
+Sobre HEAD `f444ace`, sin cambios locales previos. Iván solicita tarjeta en
+Pagos y Finanzas y diagnóstico de módulos previos. La tarjeta pendiente de
+Tesorería se presenta como Flujo de caja, junto a Pagos semanales; conserva la
+ruta y sus permisos existentes. La pantalla continúa explícitamente en
+construcción: no calcula saldos ni proyecciones todavía. Sin SQL ni publicación.
+Alcance acordado: una cuenta bancaria, sin cajas, arranque desde el lunes
+07/12/2026 y estados semanales aportados por el propietario.
+Requisito previo: registro bancario completo con débitos/créditos/saldos,
+control de cargas solapadas y vinculación a cobros/pagos existentes sin duplicar.
+El importador actual de conciliación omite débitos y no conserva saldos para
+un libro bancario. Después: flujo real y previsión con cartera, pagos programados
+y compromisos recurrentes aún no documentados. Falta saldo verificado al
+06/12/2026 y movimientos de diciembre hasta ese cierre; noviembre por sí solo
+no acredita ese saldo. No se importan datos ni se ejecutan pagos con este cambio.
+Excel aportado revisado en sólo lectura con lector tipado y dimensiones
+restablecidas: el banco declara un rango menor que sus filas físicas.
+Archivos de aplicación: FinanzasResumen.tsx y App.tsx; además de esta guía.
+git diff --check y npm run build correctos (aviso de tamaño de bundles).
+Desarrollo funcional y publicación permanecen pendientes.
+
 04/12/2026, **Recuperación de sesión al consultar depósitos y conciliación**.
 Sobre main `5719c9d`. Captura de Iván: permission denied for function
 fin_cxc_consultar_depositos. Diagnóstico remoto de sólo lectura: authenticated

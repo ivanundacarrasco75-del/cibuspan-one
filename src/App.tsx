@@ -609,7 +609,7 @@ function App() {
       case PANTALLA_COBROS:
         return <CobrosConciliacion key={pantalla} puedeEditar={puedeAcceder(PANTALLA_CXC)} puedeConciliar={puedeAcceder(PANTALLA_COBROS)} tabInicial={pantalla === PANTALLA_COBROS ? "Conciliar" : "Facturas y saldos"} />
       case "Pagos y Finanzas · Tesorería":
-        return <PantallaEnConstruccion titulo={pantalla} />
+        return <PantallaEnConstruccion titulo="Pagos y Finanzas · Flujo de caja" />
 
       // ---------------------------------------------------------
       // ADMINISTRACIÓN
