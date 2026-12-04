@@ -28,8 +28,18 @@ export function rangoMesReporte(mes: string) {
   const ultimo = new Date(Date.UTC(anio, numeroMes, 0)).getUTCDate()
   return { desde: `${mes}-01`, hasta: `${mes}-${String(ultimo).padStart(2, "0")}` }
 }
+function tipoPagoReporte(fila: FilaReporteFinanzas) {
+  const tipo = String(fila.tipo ?? "")
+  if (tipo === "NOMINA") return "Nómina"
+  if (tipo !== "OTRO_DESEMBOLSO") return tipo
+  // El histórico conserva documentos libres como «1DA QUICENA SEPTIEMBRE».
+  // Sólo etiqueta el reporte; una factura o nota de venta conserva su tipo.
+  const documento = String(fila.numero_documento || fila.concepto || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/_/g, " ").toUpperCase()
+  return /\b(?:QUINCENA|QUICENA|QUINSENA|SUELDOS?|NOMINA|DECIMOS?|DECIMOTERCERO|DECIMOCUARTO|DECIMOSEXTO)\b|\bROL(?:ES)?\s+(?:DE\s+)?PAGOS?\b/.test(documento) ? "Nómina" : tipo
+}
 export function valorReporte(fila: FilaReporteFinanzas, columna: ColumnaReporte) {
-  const valor = fila[columna.campo]
+  const valor = columna.campo === "tipo" ? tipoPagoReporte(fila) : fila[columna.campo]
   if (valor === null || valor === undefined || valor === "") return "—"
   if (!columna.formato) return String(valor)
   return Number(valor).toLocaleString("es-EC", { minimumFractionDigits: columna.formato === "dinero" ? 2 : 0, maximumFractionDigits: columna.formato === "dinero" ? 2 : 6 })
@@ -43,7 +53,7 @@ export async function descargarReporteExcel(tipo: TipoReporteFinanzas, desde: st
   hoja.addRow(["CIBUSPAN ONE · " + reporte.titulo])
   hoja.addRow([`Desde ${desde} hasta ${hasta}`])
   hoja.addRow([resumen]); hoja.addRow([reporte.descripcion]); hoja.addRow(reporte.columnas.map(c => c.titulo))
-  for (const fila of filas) hoja.addRow(reporte.columnas.map(col => fila[col.campo] == null ? null : col.formato ? Number(fila[col.campo]) : String(fila[col.campo])))
+  for (const fila of filas) hoja.addRow(reporte.columnas.map(col => col.campo === "tipo" ? valorReporte(fila, col) : fila[col.campo] == null ? null : col.formato ? Number(fila[col.campo]) : String(fila[col.campo])))
   hoja.views = [{ state: "frozen", ySplit: 5 }]
   hoja.autoFilter = { from: { row: 5, column: 1 }, to: { row: filas.length + 5, column: reporte.columnas.length } }
   reporte.columnas.forEach((col, indice) => {
