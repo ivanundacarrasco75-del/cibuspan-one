@@ -24,7 +24,13 @@ depósitos, una renovación/requests con token nuevo, filtros conservados, datos
 recuperados, error persistente comprensible y Actualizar posterior correcto; cero
 escrituras y cero errores JS. Build correcto. Archivos: consultaConSesion.ts,
 cobrosRepository.ts, pruebas/verificar_consulta_con_sesion.mjs y esta guía.
-Sin SQL nuevo ni cambios en permisos. Publicación pendiente.
+Sin SQL nuevo ni cambios en permisos. Fuente `db9052e` publicada en Pages,
+despliegue `7cd87cde`; comprobación pública correcta por SHA-256 de52 archivos,
+incluidos CobrosConciliacion, módulos vigentes de Finanzas/Compras/Ventas,
+Dashboard, Stock, Micros y Cotizaciones. Supabase operativo, R2 y firma
+conservados. Sesión privada original del usuario no inspeccionada: si su refresh
+ya no sirve, debe cerrar sesión y volver a ingresar. No se afirma que el navegador
+del usuario haya renovado; se comprobaron el servidor y la recuperación simulada.
 
 03/12/2026, **Tuti 17047: fila omitida al cambiar de página en Ventas PDF**.
 Sobre main `6625121`. Iván adjunta reporte Tuti septiembre emitido hoy: 18
