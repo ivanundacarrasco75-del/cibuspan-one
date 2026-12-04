@@ -65,7 +65,10 @@ Verificación Chrome simulada correcta: tipos en tabla, Excel leído tras descar
 y ventana de impresión, con quincena mal escrita, sueldo operativo, décimos,
 concepto sin documento y otros tipos conservados; paginación105, descarga/PDF
 completos, MP y móvil. Verificación directa de ROL/ROLES DE PAGO correcta.
-Sin SQL ni cambios en la base. Build correcto; publicación pendiente.
+Sin SQL ni cambios en la base. Build correcto. Fuente `719b976` publicada en
+Pages, despliegue `4ae62b88`; comprobación pública correcta por SHA-256 de52
+archivos, incluido ReportesFinanzas y los módulos vigentes; Supabase operativo,
+R2 y firma conservados. Sin pendientes de instalación/publicación.
 
 04/12/2026, **Recuperación de sesión al consultar depósitos y conciliación**.
 Sobre main `5719c9d`. Captura de Iván: permission denied for function
