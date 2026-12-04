@@ -1,5 +1,24 @@
 # Continuidad de CIBUSPAN ONE
 
+04/12/2026, **Validación de noviembre y publicación de la tarjeta de caja**.
+Sobre `55abc83`. Iván autoriza validar noviembre e indica que no ve la tarjeta.
+Se confirma que el último despliegue sigue siendo `7cd87cde`/fuente `db9052e`:
+la tarjeta no estaba publicada. origin/main comprobado en `f444ace`, ancestro
+de esta rama; main local estaba atrasado en `ed56cc8`. No publicar esa copia vieja.
+Excel original de noviembre, sólo lectura: 251 movimientos, 31 créditos y 220
+débitos, todos con referencia, sin repeticiones exactas. Saldos contables y
+disponibles coinciden. Recorrido de saldos con todos los movimientos de cada día,
+incluido el ciclo de saldo cero del 09/11, y continuidad entre días correctos;
+saldo inicial + créditos - débitos = saldo final, diferencia cero. Filas físicas
+no ordenadas dentro del día: no tomar la última fila como cierre bancario.
+Detalle, importes, huella y orden comprobado quedan exclusivamente en
+diagnosticos_privados/flujo_noviembre, ignorado por Git. Archivo fuente sin cambios.
+No se confrontaron movimientos con la base ni se importó/concilió/pagó nada:
+esto valida integridad del extracto, no la clasificación de cada movimiento.
+Se prepara publicación de la tarjeta ya probada, todavía en construcción;
+desarrollo funcional de libro bancario y flujo real/proyectado sigue pendiente.
+Estado de publicación se actualizará sólo tras comprobar el dominio público.
+
 04/12/2026, **Entrada de Flujo de caja y requisitos de desarrollo**.
 Sobre HEAD `f444ace`, sin cambios locales previos. Iván solicita tarjeta en
 Pagos y Finanzas y diagnóstico de módulos previos. La tarjeta pendiente de
