@@ -40,6 +40,23 @@ Archivos de aplicación: FinanzasResumen.tsx y App.tsx; además de esta guía.
 git diff --check y npm run build correctos (aviso de tamaño de bundles).
 Desarrollo funcional y publicación permanecen pendientes.
 
+04/12/2026, **Tipo Nómina en el reporte de desembolsos de roles**.
+Sobre main `f444ace`. Iván señala pagos históricos de roles etiquetados como
+OTRO_DESEMBOLSO. El formato compartido del reporte muestra Nómina para el tipo
+operativo NOMINA y para históricos cuyo documento identifica quincena (también
+QUICENA/QUINSENA), sueldo, décimos o rol de pago. Si falta documento se usa el
+concepto. No se infiere por nombre del beneficiario. Facturas/notas de venta
+conservan su tipo aunque mencionen una quincena; convenios y préstamos con su
+propio documento permanecen como estaban. Sólo cambia la etiqueta del reporte:
+no se cambian datos, totales, cantidades, referencias, permisos ni clasificación
+contable. Misma etiqueta en vista previa/PDF y en el Excel, que antes tomaba
+directamente el tipo sin formatearlo. Cambian reportesFinanzas.ts y esta guía.
+Verificación Chrome simulada correcta: tipos en tabla, Excel leído tras descargar
+y ventana de impresión, con quincena mal escrita, sueldo operativo, décimos,
+concepto sin documento y otros tipos conservados; paginación105, descarga/PDF
+completos, MP y móvil. Verificación directa de ROL/ROLES DE PAGO correcta.
+Sin SQL ni cambios en la base. Build correcto; publicación pendiente.
+
 04/12/2026, **Recuperación de sesión al consultar depósitos y conciliación**.
 Sobre main `5719c9d`. Captura de Iván: permission denied for function
 fin_cxc_consultar_depositos. Diagnóstico remoto de sólo lectura: authenticated
