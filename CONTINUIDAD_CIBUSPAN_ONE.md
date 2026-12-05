@@ -36,8 +36,13 @@ ni fin_puede_modulo. Acceso anónimo al RPC bloqueado. Detalle financiero sólo 
 Archivos: CorrespondenciasBanco.tsx, correspondenciasBanco.ts, migración y dos
 pruebas nuevos; FlujoCaja.tsx, flujoCaja.css, libroBancarioRepository.ts y export
 puntual de tipoPagoReporte en reportesFinanzas.ts; además de esta guía.
-npm run build correcto con lockfile/configuración operativa. Publicación pendiente
-de comprobación. Proyección de 13 semanas sigue pendiente; para iniciar 07/12 falta
+npm run build correcto con lockfile/configuración operativa. Fuente `b7bd055`
+publicada en Pages, despliegue `9a144e40`; dominio principal comprobado por
+SHA-256 de 141 archivos, incluidos FlujoCaja/Cobros y pagos y los módulos vigentes.
+Supabase operativo, R2 y firma conservados. Sin pendientes de instalación ni
+publicación de esta etapa. Falta recorrido del propietario en el panel publicado;
+interfaz comprobada con RPC simulados y lectura autenticada real por servidor.
+Proyección de 13 semanas sigue pendiente; para iniciar 07/12 falta
 extracto 01–06/12 y saldo confirmado al cierre del 06/12.
 
 05/12/2026, **Primera carga bancaria real de noviembre confirmada**.
