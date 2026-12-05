@@ -45,9 +45,12 @@ Fuentes y fechas prioriza saldos vigentes; no presume cobros/deudas por los regi
 sin confirmar. Depósitos sin aplicar se avisan para no prever dinero ya recibido.
 Archivos nuevos: ProyeccionCaja.tsx, proyeccionCaja.ts, proyeccionCajaRepository.ts,
 migración y dos pruebas. Ajustes puntuales en FlujoCaja.tsx y flujoCaja.css, y guía.
-Pendiente: comprobar publicación y aceptación del propietario; completar el extracto
-01–06/12, las fechas esperadas y compromisos reales para convertir el borrador en
-un plan operativo. No afirmar que la proyección ya tiene esos supuestos aprobados.
+Fuente `976d3bb` publicada en Pages, despliegue `0abef030`. Dominio principal
+comprobado por SHA-256 de 144 archivos, incluidos FlujoCaja y ProyeccionCaja y los
+módulos vigentes. Supabase operativo, R2 y firma conservados. Sin pendientes de
+instalación/publicación de esta etapa. Falta recorrido del propietario y completar
+el extracto 01–06/12, las fechas esperadas y compromisos reales para convertir el
+borrador en un plan operativo. No afirmar que esos supuestos ya están aprobados.
 
 05/12/2026, **Flujo de caja reconoce cobros y pagos ya registrados**.
 Sobre `67c2615`, sin cambios locales previos. Iván indica que los cobros están en
