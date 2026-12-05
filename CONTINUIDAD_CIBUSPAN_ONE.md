@@ -1,5 +1,54 @@
 # Continuidad de CIBUSPAN ONE
 
+05/12/2026, **Flujo proyectado de 13 semanas**.
+Sobre main `51d7ac4`, sin cambios locales previos. Iván autoriza desarrollar la
+proyección. Nuevo modo Flujo proyectado conserva intacto el flujo real y sus
+correspondencias. Inicio en lunes desde hoy; 13 semanas lunes-domingo con saldo
+inicial, entradas/salidas previstas, cierre encadenado y alertas de déficit/mínimo.
+El cierre bancario sólo confirma arranque si cubre exactamente el día anterior.
+Saldo anterior no se utiliza automáticamente como actual: sin cierre o supuesto
+explícito, saldos finales quedan Por definir. Cero confirmado/estimado es válido.
+Supuesto manual y mínimo se guardan por cuenta/inicio, con revisión y auditoría;
+un cierre real disponible prevalece sobre el supuesto anterior.
+Fuentes vigentes de CXC y Cuentas/Pagos semanales, con sus permisos independientes.
+Sólo saldos confirmados/coherentes se suman; usa plazo/vencimiento existente y
+referencia operativa de retención de Conciliación, editable y claramente estimada.
+Resta sólo retención pendiente; abonos y retenciones registrados no se repiten.
+Salida programada = menor entre saldo actual y monto pendiente del plan. Saldo
+adicional sin programar se informa aparte. Vencidos/sin fecha no pasan solos a
+la semana inicial. Fecha/importe/retención/exclusión ajustables sólo en previsión,
+con motivo y huella de origen; si cambia saldo o plan, exige revisión sin sumar
+el ajuste obsoleto. Los ajustes no crean cobros ni reprograman pagos reales.
+Compromisos manuales únicamente para flujos que aún no consten en cartera/cuentas:
+una vez, semanal o mensual hasta 13 ocurrencias; mes anclado al día original y
+fin de mes válido. Cada ocurrencia tiene identidad/revisión propia, se puede
+editar/desactivar/reactivar; debe desactivarse cuando ya conste en el sistema.
+No se concilia automáticamente una previsión manual por parecerse a un pago.
+Lotes atómicos/reintentables y duplicados activos idénticos bloqueados. Notas y
+supuestos separados de fuentes, RLS sin acceso directo, RPC autenticados/auditados.
+73 pruebas aprobadas: semanas entre años, ceros/saldo ausente, vencidos, retenciones,
+parciales, fuente cambiada, recurrencias, límites/permisos/concurrencia/duplicados,
+regresión de banco/correspondencias/reportes y permisos. Chrome con RPC simulados:
+flujo completo, respuesta perdida/reintento mismo lote, saldo estimado/confirmado
+cero, ajustes, desactivación, fuente cambiada, errores, permisos y móvil correcto.
+Regresión visual de flujo real/correspondencias correcta. npm run build final
+correcto con lockfile y configuración operativa (aviso de tamaño de bundles).
+Instalada exclusivamente 202612050003 con db query --linked --project-ref operativo
+--file y registrada tras éxito. Huellas de los 12 grupos existentes conservadas,
+incluidos banco, extractos, cobros, pagos, nómina, programación, permisos y vistas.
+Lectura authenticated real correcta, anónimo/escritura directa bloqueados. Ningún
+escenario ni compromiso ficticio guardado en producción. Copia privada real evaluada
+con el cálculo del navegador: 13 semanas y 942 fuentes; 769 sin total confirmado,
+10 vencidas y 163 sin fecha. El arranque 07/12 no tiene cierre 06/12 confirmado:
+se mantienen saldos finales indefinidos hasta aportar cierre o estimación explícita.
+Fuentes y fechas prioriza saldos vigentes; no presume cobros/deudas por los registros
+sin confirmar. Depósitos sin aplicar se avisan para no prever dinero ya recibido.
+Archivos nuevos: ProyeccionCaja.tsx, proyeccionCaja.ts, proyeccionCajaRepository.ts,
+migración y dos pruebas. Ajustes puntuales en FlujoCaja.tsx y flujoCaja.css, y guía.
+Pendiente: comprobar publicación y aceptación del propietario; completar el extracto
+01–06/12, las fechas esperadas y compromisos reales para convertir el borrador en
+un plan operativo. No afirmar que la proyección ya tiene esos supuestos aprobados.
+
 05/12/2026, **Flujo de caja reconoce cobros y pagos ya registrados**.
 Sobre `67c2615`, sin cambios locales previos. Iván indica que los cobros están en
 Conciliación y los pagos en Pagos semanales; autoriza conectarlos al banco.
