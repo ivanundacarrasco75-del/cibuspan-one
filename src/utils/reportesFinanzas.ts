@@ -28,7 +28,7 @@ export function rangoMesReporte(mes: string) {
   const ultimo = new Date(Date.UTC(anio, numeroMes, 0)).getUTCDate()
   return { desde: `${mes}-01`, hasta: `${mes}-${String(ultimo).padStart(2, "0")}` }
 }
-function tipoPagoReporte(fila: FilaReporteFinanzas) {
+export function tipoPagoReporte(fila: FilaReporteFinanzas) {
   const tipo = String(fila.tipo ?? "")
   if (tipo === "NOMINA") return "Nómina"
   if (tipo !== "OTRO_DESEMBOLSO") return tipo

@@ -1,5 +1,45 @@
 # Continuidad de CIBUSPAN ONE
 
+05/12/2026, **Flujo de caja reconoce cobros y pagos ya registrados**.
+Sobre `67c2615`, sin cambios locales previos. Iván indica que los cobros están en
+Conciliación y los pagos en Pagos semanales; autoriza conectarlos al banco.
+Nuevo RPC de sólo lectura fin_banco_correspondencias consulta las fuentes vigentes
+de depósitos/aplicaciones y fin_reporte_pagos (actuales e historial, no planes).
+Referencia normalizada sólo por espacios/mayúsculas, misma fecha e importe,
+cuenta coincidente en depósitos y uso único permiten reconocimiento automático.
+Agrupa pagos de referencia/fecha comunes sólo con suma exacta, sin duplicados
+indistinguibles y sin reutilizar un pago en otra operación. Con varias cuentas,
+pagos sin cuenta verificable quedan para revisión. No elimina ceros de referencias.
+Sugerencias por referencia/importe en ±7 días se presentan como revisión, nunca
+como cobro/pago identificado. Las categorías derivadas se recalculan al consultar;
+no se copian ni sobreescriben clasificaciones, conciliaciones, pagos o saldos.
+Nuevo panel Cobros y pagos, cliente/proveedor, documentos, facturas y efectivo/
+retenciones separados; depósitos no aplicados siguen pendientes en Conciliación.
+Reutiliza la etiqueta Nómina del reporte, sin cambiar su comportamiento. Conserva
+categorías y notas manuales. Fallo de orígenes no borra el banco ni muestra cero
+como éxito. Respeta permisos propios de Banco, Cobros y Cuentas por pagar; origen
+restringido se distingue de inexistente. Fuentes anuladas/cambiadas se actualizan
+al consultar. Sin vinculación manual forzada de sugerencias ambiguas.
+59 pruebas correctas: correspondencias/seguridad, instantánea real en PGlite,
+reutilización/duplicados/grupos, libro bancario, reportes e historial y permisos.
+Chrome con SDK real/RPC simulados correcto: filtros, pagos agrupados, detalle de
+facturas/retenciones, búsqueda, sugerencias, categorías manuales, error/reintento
+sin perder banco, permisos, escritorio/móvil. Cero escrituras financieras.
+Instalada sólo 202612050002 con db query --linked --project-ref operativo
+--file y registrada aplicada tras éxito. Lectura authenticated real: 251 filas,
+146 movimientos identificados (31 depósitos y 115 salidas; ocho grupos de pagos),
+74 sugerencias de revisión y 31 sin correspondencia. De los depósitos, 14
+conciliados y 17 sin aplicar; no presentarlos todos como facturas conciliadas.
+Huella de los 12 grupos igual antes/después: banco/extractos, cobros/aplicaciones,
+pagos/nómina/historial/programación, permisos y vistas. No se alteraron otras vistas
+ni fin_puede_modulo. Acceso anónimo al RPC bloqueado. Detalle financiero sólo privado.
+Archivos: CorrespondenciasBanco.tsx, correspondenciasBanco.ts, migración y dos
+pruebas nuevos; FlujoCaja.tsx, flujoCaja.css, libroBancarioRepository.ts y export
+puntual de tipoPagoReporte en reportesFinanzas.ts; además de esta guía.
+npm run build correcto con lockfile/configuración operativa. Publicación pendiente
+de comprobación. Proyección de 13 semanas sigue pendiente; para iniciar 07/12 falta
+extracto 01–06/12 y saldo confirmado al cierre del 06/12.
+
 05/12/2026, **Primera carga bancaria real de noviembre confirmada**.
 Sobre `0c1232b`. Iván confirma que cargó el estado de noviembre en la app.
 Lectura directa del Supabase operativo: un extracto 01–30/11/2026, 251 movimientos
