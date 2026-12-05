@@ -1,5 +1,45 @@
 # Continuidad de CIBUSPAN ONE
 
+05/12/2026, **Registro bancario completo dentro de Flujo de caja**.
+Sobre main `76555a6`, sin cambios locales previos. Primera etapa funcional:
+carga de Excel Produbanco con débitos, créditos, saldo contable/disponible,
+referencias y procedencia; revisión paginada antes de confirmar. Lector existente
+de XML físico conservado para rangos declarados incompletos. Nuevo recorrido
+de saldos por día reordena todas las operaciones sin usar la última fila como
+cierre. Ciclo inicial o extracto vacío requiere saldo bancario confirmado;
+saltos, subciclos desconectados, duplicaciones o datos inválidos bloquean carga.
+Resumen lunes-domingo con entradas, salidas y saldos de días cubiertos; distingue
+semanas parciales/huecos y días sin operaciones dentro de un extracto completo.
+Movimientos con búsqueda, filtros, páginas de 40, clasificación manual, nota,
+revisión optimista y bitácora. Reintento tras respuesta perdida conserva detalle;
+misma huella o períodos solapados no suman movimientos otra vez. Servidor valida
+orden, cada saldo y cobertura; períodos comunes/adyacentes deben enlazar.
+No altera importador de depósitos, facturas, deudas, pagos ni conciliaciones.
+Ruta Tesorería conservada, etiqueta Flujo de caja en menú/permisos; administrador
+o permiso existente, respetando denegaciones. Tablas con RLS sin acceso directo,
+RPC autenticados con perfil activo. No modifica fin_puede_modulo ni otras vistas.
+Instalado exclusivamente 202612050001 con db query --linked --project-ref
+eodcwkuexldsbomflthe --file, y registrada sólo esa versión tras verificación.
+Huella de 10 grupos conservada: vistas, permisos, depósitos, aplicaciones,
+programaciones, pagos de compras, nómina, historial, pagos anteriores y consulta
+de cuentas (esta última sin contexto de usuario; la conservación efectiva se
+comprobó además sobre las tablas subyacentes). Lectura authenticated correcta,
+anónimo y escritura directa bloqueados. Cero movimientos bancarios en producción:
+noviembre se usó en pruebas aisladas, no se importó sin revisión en la app.
+Pruebas: parser/permisos, SQL aislado con mes y semanas reales solapadas,
+regresión de cobros/importación y permisos existentes. Chrome local con SDK real
+y RPC simulados: Excel real, 251 movimientos/saldos, paginación, respuesta perdida
+y reintento idéntico, clasificación, conflicto visible en diálogo, búsqueda,
+semanas, error/reintento y móvil sin desbordar. Evidencias/datos privados ignorados.
+Archivos nuevos: FlujoCaja.tsx, flujoCaja.css, libroBancario.ts,
+libroBancarioRepository.ts, dos pruebas y migración. Ajustes puntuales en App.tsx,
+FinanzasResumen.tsx, permisosAplicacion.ts y catalogoPermisos.ts; además de guía.
+56 pruebas aprobadas y npm run build final correcto con lockfile y configuración
+operativa (aviso de tamaño de bundles). Publicación en verificación.
+Pendiente posterior: vincular movimientos
+con cobros/pagos existentes y desarrollar proyección de 13 semanas. Para arrancar
+07/12 falta extracto y saldo confirmado al 06/12; noviembre no cubre ese cierre.
+
 04/12/2026, **Validación de noviembre y publicación de la tarjeta de caja**.
 Sobre `55abc83`. Iván autoriza validar noviembre e indica que no ve la tarjeta.
 Se confirma que el último despliegue sigue siendo `7cd87cde`/fuente `db9052e`:

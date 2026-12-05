@@ -26,6 +26,7 @@ const DashboardV2 = lazy(() => import("./pages/DashboardV2"))
 const ComprasSri = lazy(() => import("./pages/ComprasSri"))
 const ComprasResumen = lazy(() => import("./pages/ComprasResumen"))
 const FinanzasResumen = lazy(() => import("./pages/FinanzasResumen"))
+const FlujoCaja = lazy(() => import("./pages/FlujoCaja"))
 const ReportesFinanzas = lazy(() => import("./pages/ReportesFinanzas"))
 const CobrosConciliacion = lazy(() => import("./pages/CobrosConciliacion"))
 const Impuestos = lazy(() => import("./pages/Impuestos"))
@@ -609,7 +610,7 @@ function App() {
       case PANTALLA_COBROS:
         return <CobrosConciliacion key={pantalla} puedeEditar={puedeAcceder(PANTALLA_CXC)} puedeConciliar={puedeAcceder(PANTALLA_COBROS)} tabInicial={pantalla === PANTALLA_COBROS ? "Conciliar" : "Facturas y saldos"} />
       case "Pagos y Finanzas · Tesorería":
-        return <PantallaEnConstruccion titulo="Pagos y Finanzas · Flujo de caja" />
+        return <FlujoCaja />
 
       // ---------------------------------------------------------
       // ADMINISTRACIÓN

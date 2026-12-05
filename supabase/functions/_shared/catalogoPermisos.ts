@@ -43,7 +43,7 @@ export const ARBOL_PERMISOS: NodoPermiso[] = [
     ...["Resumen", "Cuentas por Pagar", "Pagos semanales", "Roles de pago", "Importación contable",
       "Clasificación de gastos", "Resultados", "Rentabilidad", "Análisis", "Historial",
       "Cuentas por Cobrar", "Cobros y Conciliación", "Tesorería"]
-      .map((item) => opcion(`Pagos y Finanzas · ${item}`)),
+      .map((item) => opcion(`Pagos y Finanzas · ${item}`, item === "Tesorería" ? "Flujo de caja" : undefined)),
     opcion("Costos indirectos"), opcion("Rentabilidad por SKU"), opcion("Simulador"),
   ] },
   { etiqueta: "Administración", hijos: [

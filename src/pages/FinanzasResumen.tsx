@@ -7,7 +7,7 @@ const grafico = "M4 4v16h16M8 16v-4m4 4V8m4 8V5"
 const secciones: Tarjeta[] = [
   { nombre: "Cuentas por pagar", ruta: PANTALLA_CUENTAS_POR_PAGAR, descripcion: "Reúne los documentos de Compras y selecciona los pagos.", icono: documento },
   { nombre: "Pagos semanales", ruta: PANTALLA_PAGOS_SEMANALES, descripcion: "Consulta y registra los pagos programados para cada semana.", icono: calendario },
-  { nombre: "Flujo de caja", ruta: "Pagos y Finanzas · Tesorería", pendiente: true, icono: grafico },
+  { nombre: "Flujo de caja", ruta: "Pagos y Finanzas · Tesorería", descripcion: "Carga estados de cuenta y consulta entradas, salidas y saldos por semana.", icono: grafico },
   { nombre: "Reportes", ruta: PANTALLA_REPORTES_FINANZAS, descripcion: "Consulta, imprime y descarga pagos realizados y recepciones de MP por fechas.", icono: grafico },
   { nombre: "Impuestos", ruta: PANTALLA_IMPUESTOS, descripcion: "Ingresa renta e IVA mensuales y selecciona los valores para Cuentas por pagar.", icono: documento },
   { nombre: "Préstamos", ruta: PANTALLA_PRESTAMOS, descripcion: "Registra cuotas, envíalas a Cuentas por pagar y consulta el saldo del préstamo.", icono: documento },
