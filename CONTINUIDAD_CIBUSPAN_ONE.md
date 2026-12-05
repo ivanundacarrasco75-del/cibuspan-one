@@ -1,5 +1,18 @@
 # Continuidad de CIBUSPAN ONE
 
+05/12/2026, **Primera carga bancaria real de noviembre confirmada**.
+Sobre `0c1232b`. Iván confirma que cargó el estado de noviembre en la app.
+Lectura directa del Supabase operativo: un extracto 01–30/11/2026, 251 movimientos
+nuevos y cero duplicados, importes inicial/final y sumas de entradas/salidas
+coincidentes con la validación privada del original, diferencia cero. Los 251
+siguen por clasificar. No se ejecutaron nuevas importaciones, pagos, cambios de
+categoría ni conciliaciones durante esta comprobación. Primera carga persistida
+confirmada por propietario y servidor; no equivale a aceptación de cada categoría
+ni a conciliación de cada movimiento. Siguiente etapa: vinculación con cobros y
+pagos existentes y clasificación revisable; proyección de 13 semanas pendiente.
+Para inicio 07/12 sigue faltando extracto 01–06/12 y saldo al cierre del 06/12.
+Actualización sólo documental: conserva código/SQL/publicación ya comprobados.
+
 05/12/2026, **Registro bancario completo dentro de Flujo de caja**.
 Sobre main `76555a6`, sin cambios locales previos. Primera etapa funcional:
 carga de Excel Produbanco con débitos, créditos, saldo contable/disponible,
