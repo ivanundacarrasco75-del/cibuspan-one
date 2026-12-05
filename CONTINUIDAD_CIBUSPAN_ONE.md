@@ -35,7 +35,12 @@ Archivos nuevos: FlujoCaja.tsx, flujoCaja.css, libroBancario.ts,
 libroBancarioRepository.ts, dos pruebas y migración. Ajustes puntuales en App.tsx,
 FinanzasResumen.tsx, permisosAplicacion.ts y catalogoPermisos.ts; además de guía.
 56 pruebas aprobadas y npm run build final correcto con lockfile y configuración
-operativa (aviso de tamaño de bundles). Publicación en verificación.
+operativa (aviso de tamaño de bundles). Fuente `0a70760` publicada en Pages,
+despliegue `83ce51b4`; dominio principal comprobado por SHA-256 de 140 archivos,
+incluidos módulo funcional FlujoCaja, FinanzasResumen y módulos vigentes de
+Dashboard/Finanzas/Compras/Stock/Micros. Supabase operativo, R2 y firma correctos.
+Sin pendientes de instalación ni publicación de esta etapa. Falta aceptación con
+sesión privada del propietario y confirmación de su primera carga real en la app.
 Pendiente posterior: vincular movimientos
 con cobros/pagos existentes y desarrollar proyección de 13 semanas. Para arrancar
 07/12 falta extracto y saldo confirmado al 06/12; noviembre no cubre ese cierre.
