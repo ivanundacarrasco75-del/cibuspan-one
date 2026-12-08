@@ -1,6 +1,6 @@
 # Continuidad de CIBUSPAN ONE
 
-08/12/2026, **Lote y vencimiento automáticos en toma física de PT — pendiente de publicar**.
+08/12/2026, **Lote y vencimiento automáticos en toma física de PT — publicado**.
 Sobre main `e1ecec3`, checkout limpio antes del cambio en `codex/arranque-pt`.
 Al cambiar la fecha de elaboración en Arranque completo o Toma física de PT,
 se calcula el lote con la regla vigente de Producción (DDMM + codigo_lote del
@@ -13,8 +13,13 @@ Abrir/sincronizar un borrador conserva sus lotes y fechas previas. MP y semi
 conservan su comportamiento. No modifica inventarios reales ni requiere SQL.
 19 pruebas de arranque aprobadas, incluidas fechas inválidas, cambio de año,
 bisiesto, reglas ausentes y conservación de conteos/borradores. npm run build
-correcto, incluida PWA (aviso habitual de tamaño de bundles). Publicación
-pendiente de la respuesta a «¿Lo publicamos en la app?»; no desplegado.
+correcto, incluida PWA (aviso habitual de tamaño de bundles).
+Iván autorizó publicar. Fuente `1c08306` en main, desplegada en Pages `c335538e`.
+Dominio principal comprobado: entrada index-CJsnraz5.js y SHA-256 de cinco
+archivos publicados, incluidos KardexInventario y arranqueOperativoRepository.
+Supabase operativo eodcwkuexldsbomflthe, R2 y firma verificados. Sin SQL nuevo
+ni modificaciones a inventarios. Sin pendientes de publicación de este cambio;
+queda el recorrido del propietario con su conteo real.
 
 
 05/12/2026, **Flujo proyectado de 13 semanas**.
