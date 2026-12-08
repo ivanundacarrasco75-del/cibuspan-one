@@ -178,7 +178,7 @@ export default function ArranqueOperativo({ alcance = "COMPLETO", onEstado }: { 
   return <section className="arranque-op">
     <style>{css}</style>
     <h2>{titulo}</h2>
-    <p>Prepara el conteo ahora y elige la fecha cuando esté listo. El inicio será hoy o mañana, con inventario al cierre del día anterior. Hasta confirmar, esta pantalla no cambia existencias.</p>
+    <p>Elige la fecha real de inicio, incluso si estás ingresando el inventario días después. El conteo corresponde al cierre del día anterior: para el inventario del 30 de noviembre, el inicio es el 1 de diciembre. Hasta confirmar, esta pantalla no cambia existencias.</p>
     {error && <p className="ao-error" role="alert">{error}</p>}{errorLocal && <p className="ao-error" role="alert">{errorLocal}</p>}{mensaje && <p className="ao-exito" role="status">{mensaje}</p>}
     {ocupado && <p role="status">Procesando…</p>}
     {!ocupado && error && !borrador && !estado?.aplicado && <div className="ao-acciones">
@@ -199,7 +199,8 @@ export default function ArranqueOperativo({ alcance = "COMPLETO", onEstado }: { 
       {!!filasResumen.length && <div className="ao-tabla"><table><thead><tr><th>Grupo</th><th>Artículo</th><th>Anterior</th><th>Contado</th><th>Diferencia</th><th>Unidad</th></tr></thead><tbody>{filasResumen.map(l => <tr key={l.grupo + l.id}><td>{l.grupo.toUpperCase()}</td><td>{l.codigo} · {l.nombre}</td><td>{n(l.sistema)}</td><td>{n(l.conteo)}</td><td>{n(l.diferencia)}</td><td>{l.unidad}</td></tr>)}</tbody></table></div>}
     </div> : borrador && catalogo && <>
       <fieldset disabled={bloqueado}>
-        <div className="ao-campos"><label>Fecha de inicio<input type="date" min={catalogo.hoy} max={sumarDiaArranque(catalogo.hoy)} value={borrador.inicio} onChange={e => cambiar({ ...borrador, inicio: e.target.value })} /></label>
+        <div className="ao-campos"><label>Fecha real de inicio<input type="date" max={sumarDiaArranque(catalogo.hoy)} value={borrador.inicio} onChange={e => cambiar({ ...borrador, inicio: e.target.value })} /></label>
+        {borrador.inicio && borrador.inicio < catalogo.hoy && <p className="ao-aviso">Arranque retroactivo: inventario al cierre del {sumarDiaArranque(borrador.inicio, -1)}. Después carga compras, producción y despachos en orden por su fecha real. La revisión bloqueará el corte si ya existen operaciones desde ese inicio.</p>}
           <label>Nota / responsable del conteo<textarea maxLength={2000} rows={2} value={borrador.nota} onChange={e => cambiar({ ...borrador, nota: e.target.value })} /></label></div>
         <p>{soloMp ? "Ingresa el conteo de materias primas, empaques y micros en sus unidades de catálogo. Declara cero cuando se haya comprobado que no hay existencias." : soloPt ? "Cuenta cada SKU por lote e ingresa las fechas reales de producción y vencimiento. Declara cero cuando se haya comprobado que no hay existencias." : "Cuenta MP, empaques y micros inventariables en sus unidades de catálogo. PT y semielaborados se desglosan por lotes y fechas reales. Un campo vacío sigue pendiente; no es cero."}</p>
         <div className="ao-acciones"><button onClick={() => void actualizarCatalogo()}>Actualizar catálogo conservando conteos</button><button onClick={() => archivo.current?.click()}>{soloMp ? "Leer Excel de materias primas y empaques" : soloPt ? "Leer Excel de producto terminado" : "Leer Excel de MP y PT"}</button>

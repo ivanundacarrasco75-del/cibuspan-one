@@ -79,7 +79,7 @@ export function sincronizarBorradorArranque(d: BorradorArranque, c: CatalogoArra
   }
 }
 export function prepararConteosArranque(d: BorradorArranque, c: CatalogoArranque, alcance: AlcanceArranque = "COMPLETO"): ConteosArranque {
-  if (!fechaArranque(d.inicio) || d.inicio < c.hoy || d.inicio > sumarDiaArranque(c.hoy)) throw new Error("Elige inicio hoy o mañana cuando esté listo el conteo al cierre anterior.")
+  if (!fechaArranque(d.inicio) || d.inicio > sumarDiaArranque(c.hoy)) throw new Error("Elige la fecha real de inicio, hasta mañana, con inventario al cierre del día anterior.")
   if (d.nota.trim().length < 5 || d.nota.length > 2000) throw new Error("Escribe una nota del conteo (5 a 2000 caracteres).")
   if (d.incidencias.some(i => i.decision.trim().length < 5)) throw new Error("Resuelve las filas pendientes del Excel o los cambios del catálogo antes de continuar.")
   const grupos = alcance === "PT" ? ["pt"] as const : alcance === "MP" ? ["mp"] as const : ["mp", "pt", "semi"] as const

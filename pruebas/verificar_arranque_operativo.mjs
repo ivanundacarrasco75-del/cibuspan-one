@@ -140,3 +140,8 @@ test('El cálculo conserva conteo y no recalcula borradores existentes al abrirl
  d.pt[0].lotes=[editado]
  assert.equal(prepararConteosArranque(d,c).pt[0].lotes[0].lote,'221008')
 })
+test('Permite iniciar el 1 de diciembre con conteo al 30 de noviembre aunque se ingrese el día 8',()=>{
+ const {c,d}=listo();c.hoy='2026-12-08';d.inicio='2026-12-01';d.pt[0].lotes[0].fecha_produccion='2026-11-30';d.pt[0].lotes[0].fecha_vencimiento='2026-12-21'
+ assert.equal(prepararConteosArranque(d,c).pt[0].lotes[0].cantidad,6)
+ for(const inicio of ['','2026-02-30','2026-12-10'])assert.throws(()=>prepararConteosArranque({...d,inicio},c))
+})

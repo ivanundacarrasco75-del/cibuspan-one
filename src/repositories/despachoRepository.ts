@@ -47,6 +47,8 @@ export type ReservaDespachoDb = {
   pedido_id: string
   estado: "ACTIVA" | "LIBERADA" | "DESPACHADA"
   creado_en: string
+  fecha_operacion: string | null
+  fecha_despacho: string | null
   numero_factura: string | null
   conciliacion_aplica: boolean
 }
@@ -171,7 +173,7 @@ export async function obtenerReservaActivaDespachoDb(pedidoId: string) {
 
   const { data, error } = await supabase
     .from("reservas_inventario")
-    .select("id,pedido_id,estado,creado_en,numero_factura,conciliacion_aplica")
+    .select("id,pedido_id,estado,creado_en,fecha_operacion,fecha_despacho,numero_factura,conciliacion_aplica")
     .eq("pedido_id", pedidoId)
     .eq("estado", "ACTIVA")
     .maybeSingle()
@@ -190,7 +192,7 @@ export async function obtenerReservaDespachadaPedidoDb(
 
   const { data, error } = await supabase
     .from("reservas_inventario")
-    .select("id,pedido_id,estado,creado_en,numero_factura,conciliacion_aplica")
+    .select("id,pedido_id,estado,creado_en,fecha_operacion,fecha_despacho,numero_factura,conciliacion_aplica")
     .eq("pedido_id", pedidoId)
     .eq("estado", "DESPACHADA")
     .order("creado_en", { ascending: false })
@@ -257,6 +259,7 @@ export async function obtenerAnexosSuperDb() {
       pedido_id,
       estado,
       creado_en,
+      fecha_despacho,
       pedido:pedidos(
         id,
         estado,
@@ -285,7 +288,7 @@ export async function obtenerAnexosSuperDb() {
     anexos.push({
       reserva_id: reserva.id,
       pedido_id: reserva.pedido_id,
-      fecha_despacho: reserva.creado_en,
+      fecha_despacho: reserva.fecha_despacho ?? reserva.creado_en,
       cliente: cliente?.nombre ?? "",
       bodega: bodega?.nombre ?? "",
       detalles: detalles.map((detalle) => ({

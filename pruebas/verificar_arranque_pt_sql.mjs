@@ -61,6 +61,9 @@ test("Corte PT sobre el arranque instalado: valida, concilia y conserva los demÃ
     const sqlMp = await migracion("202611160002_arranque_materias_primas")
     await db.exec(sqlMp)
     await db.exec(sqlMp)
+    const sqlRetro = await migracion("202612080001_arranque_retroactivo")
+    await db.exec(sqlRetro)
+    await db.exec(sqlRetro)
     const [permisos] = (await db.query(`
       select has_table_privilege('authenticated','inv_arranque_cortes','TRUNCATE') as vaciar_corte,
              has_table_privilege('service_role','inv_arranque_solicitudes','TRUNCATE') as vaciar_solicitudes,
@@ -135,6 +138,18 @@ test("Corte PT sobre el arranque instalado: valida, concilia y conserva los demÃ
     await db.exec("rollback")
     await db.exec("update reservas_inventario set estado='LIBERADA'")
 
+    await db.exec("begin")
+    await db.exec(`update inventario_lotes set fecha_produccion=${hoy}-9,fecha_ingreso_bodega=${hoy}-9; update inv_kardex_movimientos set fecha=${hoy}-9 where tipo='PRODUCTO_TERMINADO'`)
+    const [retro] = (await db.query(`select (${hoy}-8)::text inicio,(${hoy}-9)::text cierre`)).rows
+    const retroDatos={...datos,pt:datos.pt.map(a=>({...a,lotes:a.lotes.map(l=>({...l,fecha_produccion:retro.cierre}))}))}
+    const retroVista=(await db.query('select inv_arranque_prever($1::date,$2::jsonb) vista',[retro.inicio,JSON.stringify(retroDatos)])).rows[0].vista
+    assert.equal(retroVista.puede_aplicar,true)
+    assert.equal(retroVista.fecha_cierre,retro.cierre)
+    const retroArgs=[id(15),retro.inicio,JSON.stringify(retroDatos),retroVista.token]
+    assert.equal((await db.query('select inv_arranque_confirmar($1,$2::date,$3::jsonb,$4,true,true,auth.uid()) r',retroArgs)).rows[0].r.repetido,false)
+    assert.equal((await db.query('select inv_arranque_confirmar($1,$2::date,$3::jsonb,$4,true,true,auth.uid()) r',retroArgs)).rows[0].r.repetido,true)
+    assert.equal((await db.query('select count(*)::int n from inv_kardex_movimientos where tipo=\'PRODUCTO_TERMINADO\' and fecha>$1::date',[retro.cierre])).rows[0].n,0)
+    await db.exec('rollback')
     const vista = await prever(datos)
     assert.ok(vista.puede_aplicar)
     assert.deepEqual(vista.lineas.map(({ grupo, sistema, conteo }) => [grupo, sistema, conteo]), [["pt", 13, 9]])

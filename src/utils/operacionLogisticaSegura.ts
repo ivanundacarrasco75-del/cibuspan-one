@@ -1,8 +1,8 @@
 export type TipoLogistica = "ELIMINAR" | "DESPACHAR" | "PREPARAR" | "LIBERAR" | "CORREGIR"
 export type LineaCorreccionDespacho = { pedidoDetalleId: string; inventarioLoteId: string; unidades: number }
 export type DatosCorreccionDespacho = { reservaId: string; motivo: string; lineas: LineaCorreccionDespacho[] }
-export type DatosLogistica = DatosCorreccionDespacho | { pedidoId: string } | { pedidoId: string; cantidades: { pedidoDetalleId: string; unidades: number }[] } | { reservaId: string } | { reservaId: string; numeroFactura: string; cantidades: { pedidoDetalleId: string; unidades: number }[] }
-export type VistaLogistica = { token: string; puede_ejecutar: boolean; bloqueos: string[]; pedido_id: string; numero_pedido_cliente: string | null; unidades: number; skus?: number; total_pedido?: number; parcial?: boolean; numero_factura?: string; reserva_id?: string | null; unidades_anteriores?: number; entrada_stock?: number; salida_stock?: number; motivo?: string }
+export type DatosLogistica = DatosCorreccionDespacho | { pedidoId: string } | { pedidoId: string; fechaOperacion?: string; cantidades: { pedidoDetalleId: string; unidades: number }[] } | { reservaId: string } | { reservaId: string; fechaOperacion?: string; numeroFactura: string; cantidades: { pedidoDetalleId: string; unidades: number }[] }
+export type VistaLogistica = { token: string; fecha_operacion?: string | null; puede_ejecutar: boolean; bloqueos: string[]; pedido_id: string; numero_pedido_cliente: string | null; unidades: number; skus?: number; total_pedido?: number; parcial?: boolean; numero_factura?: string; reserva_id?: string | null; unidades_anteriores?: number; entrada_stock?: number; salida_stock?: number; motivo?: string }
 export type IntentoLogistica = { version: 1; id: string; usuarioId: string; tipo: TipoLogistica; datos: DatosLogistica; token: string; pedidoId: string; creadoEn: string }
 export type ResultadoLogistica = { estado: "CONFIRMADA"; solicitud_id: string; tipo: TipoLogistica; objeto_id: string; pedido_id: string; reserva_id?: string; resumen: Omit<VistaLogistica, "token">; repetida: boolean }
 export type ResolucionLogistica = ResultadoLogistica | { estado: "ANULADA"; solicitud_id: string; tipo: TipoLogistica }
@@ -13,6 +13,9 @@ export class LogisticaPendienteError extends Error { constructor() { super("Falt
 export class LogisticaNoEjecutadaError extends Error { constructor(m: string) { super(m); this.name = "LogisticaNoEjecutadaError" } }
 export function copiarDatosLogistica(tipo: TipoLogistica, valor: DatosLogistica): DatosLogistica {
   if (!valor || typeof valor !== "object") throw new Error("Operación incompleta.")
+  const fecha = "fechaOperacion" in valor ? valor.fechaOperacion : undefined
+  if (fecha !== undefined && (typeof fecha !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !Number.isFinite(Date.parse(fecha)) || new Date(fecha).toISOString().slice(0, 10) !== fecha)) throw new Error("Selecciona una fecha real de operación válida.")
+  const fechados = fecha === undefined ? {} : { fechaOperacion: fecha }
   if (tipo === "CORREGIR") {
     if (!("reservaId" in valor) || !uuid(valor.reservaId) || !("motivo" in valor) || typeof valor.motivo !== "string" || valor.motivo.trim().length < 8 || valor.motivo.trim().length > 1000 || !Array.isArray(valor.lineas) || !valor.lineas.length || valor.lineas.length > 3000) throw new Error("Selecciona el despacho y explica el motivo de corrección (8 a 1000 caracteres).")
     const claves = new Set<string>(); let total = 0
@@ -36,7 +39,7 @@ export function copiarDatosLogistica(tipo: TipoLogistica, valor: DatosLogistica)
   if (tipo === "PREPARAR") {
     if (!("pedidoId" in valor) || !idPedido(valor.pedidoId) || !("cantidades" in valor)) throw new Error("Completa pedido y cantidades.")
     const c = copiarDatosLogistica("DESPACHAR", { reservaId: "00000000-0000-0000-0000-000000000000", numeroFactura: "", cantidades: valor.cantidades })
-    return { pedidoId: valor.pedidoId.trim(), cantidades: "cantidades" in c ? c.cantidades : [] }
+    return { pedidoId: valor.pedidoId.trim(), ...fechados, cantidades: "cantidades" in c ? c.cantidades : [] }
   }
   if (tipo !== "DESPACHAR" || !("reservaId" in valor) || !uuid(valor.reservaId) || !("numeroFactura" in valor) || typeof valor.numeroFactura !== "string" || valor.numeroFactura.trim().length > 200 || !Array.isArray(valor.cantidades) || !valor.cantidades.length || valor.cantidades.length > 1000) throw new Error("Completa reserva, factura y cantidades.")
   const ids = new Set<string>(); let total = 0
@@ -46,7 +49,7 @@ export function copiarDatosLogistica(tipo: TipoLogistica, valor: DatosLogistica)
     return { pedidoDetalleId, unidades: c.unidades }
   }).sort((a, b) => a.pedidoDetalleId.localeCompare(b.pedidoDetalleId))
   if (total <= 0 || total > 2147483647) throw new Error("Total a despachar fuera de rango.")
-  return { reservaId: valor.reservaId.toLowerCase(), numeroFactura: valor.numeroFactura.trim(), cantidades }
+  return { reservaId: valor.reservaId.toLowerCase(), ...fechados, numeroFactura: valor.numeroFactura.trim(), cantidades }
 }
 const enCurso = new Map<string, { datos: string; promesa: Promise<ResultadoLogistica> }>()
 export function crearControlLogistica(op: {
@@ -78,6 +81,7 @@ export function crearControlLogistica(op: {
     const objeto = "pedidoId" in s.datos ? s.datos.pedidoId : s.datos.reservaId
     if (v.estado !== "CONFIRMADA" || v.objeto_id !== objeto || v.pedido_id !== s.pedidoId || typeof v.repetida !== "boolean" || v.resumen?.pedido_id !== s.pedidoId || !Number.isSafeInteger(v.resumen?.unidades) || v.resumen.unidades < 0 || !Array.isArray(v.resumen.bloqueos)) throw new LogisticaPendienteError()
     if (s.tipo === "DESPACHAR" && "numeroFactura" in s.datos && (v.resumen.unidades !== s.datos.cantidades.reduce((n, c) => n + c.unidades, 0) || v.resumen.numero_factura !== s.datos.numeroFactura)) throw new LogisticaPendienteError()
+    if ((s.tipo === "DESPACHAR" || s.tipo === "PREPARAR") && "fechaOperacion" in s.datos && s.datos.fechaOperacion !== undefined && v.resumen.fecha_operacion !== s.datos.fechaOperacion) throw new LogisticaPendienteError()
     if (s.tipo === "PREPARAR" || s.tipo === "LIBERAR") {
       if (!uuid(v.reserva_id) || v.resumen.reserva_id !== v.reserva_id) throw new LogisticaPendienteError()
       if (s.tipo === "PREPARAR" && "cantidades" in s.datos && v.resumen.unidades !== s.datos.cantidades.reduce((n, c) => n + c.unidades, 0)) throw new LogisticaPendienteError()

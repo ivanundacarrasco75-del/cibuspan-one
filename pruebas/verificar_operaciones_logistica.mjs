@@ -154,3 +154,17 @@ test('Corrección con ausencia sellada queda cerrada sin anunciar éxito ni perd
  const a=almacen(),c=control(a,async()=>{throw Error('La revisión cambió')},async s=>({estado:'ANULADA',solicitud_id:s.id,tipo:s.tipo}))
  await assert.rejects(c.ejecutar(intento(135,'CORREGIR')),LogisticaNoEjecutadaError);assert.equal(a.length,0)
 })
+
+test('La fecha real se conserva en la copia, el reintento y el comprobante; fechas inválidas no se envían',async()=>{
+ for(const tipo of ['PREPARAR','DESPACHAR']){
+  const s=intento(300,tipo);s.datos.fechaOperacion='2026-12-01'
+  assert.equal(copiarDatosLogistica(tipo,s.datos).fechaOperacion,'2026-12-01')
+  for(const fechaOperacion of ['',null,'2026-02-30','01/12/2026'])assert.throws(()=>copiarDatosLogistica(tipo,{...s.datos,fechaOperacion}))
+  const a=almacen(),r=ok(300,tipo);r.resumen.fecha_operacion='2026-12-01'
+  const c=control(a,async recibido=>{assert.equal(recibido.datos.fechaOperacion,'2026-12-01');throw Error('respuesta perdida')},async()=>r)
+  assert.equal((await c.ejecutar(s)).repetida,true);assert.equal(a.length,0)
+  const b=almacen(),mal=ok(300,tipo);mal.resumen.fecha_operacion='2026-12-08'
+  await assert.rejects(control(b,async()=>mal,async()=>mal).ejecutar(s),LogisticaPendienteError)
+  assert.equal(b.length,1)
+ }
+})

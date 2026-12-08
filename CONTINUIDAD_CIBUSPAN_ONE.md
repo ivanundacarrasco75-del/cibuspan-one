@@ -1,5 +1,51 @@
 # Continuidad de CIBUSPAN ONE
 
+08/12/2026, **Arranque retroactivo y fechas reales de operación — preparado, sin instalar/publicar**.
+Sobre main `dbab9b9`, checkout limpio en `codex/arranque-pt`. Iván cargó en
+borrador el inventario al 30/11 y pide recuperar los días de diciembre. Lectura
+remota comprobó cortes PT/completo y MP vacíos y cero movimientos de Kardex y
+detalles de producción desde 01/12. Esto es diagnóstico fechado, no garantía
+para otra sesión. No se aplicó ni borró ningún inventario ni operación real.
+Pantalla y validación permiten inicio anterior a hoy, conservan límite mañana
+y el borrador. Mensaje explica inicio 01/12 = cierre 30/11. Migración 202612080001
+modifica únicamente esa validación del plan instalado; conserva corte único,
+previsualización, comprobante, permisos y bloqueos por operaciones posteriores.
+Despachos permite elegir fecha antes de preparar y la conserva en la reserva.
+Kardex usa la fecha confirmada; creado_en y actor conservan auditoría real del
+registro tardío. Anexo Supermaxi toma la nueva fecha_despacho y conserva fallback
+para documentos antiguos. No se inventan fechas históricas para reservas viejas.
+Preparar admite hasta mañana; confirmar salida futura se bloquea. Fecha elegida
+no puede preceder al arranque. Cambiar la fecha preparada requiere liberar y
+volver a preparar. FEFO compara elaboración, ingreso y vencimiento con el día
+objetivo. Se bloquea carga retroactiva de SKU con movimientos posteriores, para
+cargar día por día sin recalcular saldos a escondidas. No evita la necesidad de
+revisar un Kardex que ya tenga operaciones de días siguientes.
+Producción directa y etiquetado de semielaborados usan la fecha declarada para
+el ingreso y delta de PT, incluyendo aumentar un lote existente. Etiquetar antes
+de producir el semielaborado se bloquea. Compras ya recibe fecha de recepción y
+Producción ya permite fechas desde el corte; no se cambió su captura ni recetas.
+202612080002 agrega dos fechas a reservas, helpers privados y trigger, y aplica
+parches de fuente verificados a contratos existentes, sin sustituirlos enteros.
+Reinstalación comprobada; un contrato distinto hace fallar la transacción. Se
+conservan firmas, ACL, solicitudes recuperables, cantidades y controles previos.
+Funciones normalizadoras pasan a STABLE por cálculo del día; comprobantes previos
+sin fecha explícita conservan datos e identidad. No se reejecutan salidas al reintentar.
+52 pruebas aprobadas: 47 de regresión cliente/corte SQL y cinco escenarios SQL
+con funciones FEFO/producción/etiquetado instaladas como fixtures sin datos.
+Comprueban fecha histórica, auditoría actual, saldos, reintento, corte retroactivo,
+fecha futura/anterior, lotes futuros, orden, permiso, token obsoleto, preparación
+para mañana, compatibilidad antigua y doble ingreso al mismo lote. npm run build
+correcto con PWA; solo aviso habitual de tamaño de bundles. Sin recorrido visual
+ni datos de prueba guardados en producción.
+Pendiente respuesta a «¿Lo publicamos en la app?». Tras aprobación: volver a
+comprobar main/estado remoto e historial; revisar e instalar únicamente SQL
+202612080001 y 202612080002 (sin db push de migraciones históricas), registrar
+solo esas versiones tras éxito, comprobar contratos/permisos y publicar frontend.
+No desplegar frontend con columnas/RPC aún sin instalar. El propietario confirmará
+su corte una sola vez y cargará compras/producción/despachos en orden por día real.
+
+
+
 08/12/2026, **Lote y vencimiento automáticos en toma física de PT — publicado**.
 Sobre main `e1ecec3`, checkout limpio antes del cambio en `codex/arranque-pt`.
 Al cambiar la fecha de elaboración en Arranque completo o Toma física de PT,

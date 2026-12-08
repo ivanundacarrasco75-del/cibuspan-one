@@ -13,6 +13,7 @@ import {
   type CantidadDespachoSkuDb,
 } from "../repositories/despachoRepository"
 
+import { periodoProduccionInicial } from "../utils/periodoProduccion"
 import { useLogisticaSegura } from "../hooks/useLogisticaSegura"
 import EditarDespacho from "../components/logistica/EditarDespacho"
 import IntentosLogistica from "../components/logistica/IntentosLogistica"
@@ -33,6 +34,7 @@ function fechaAyer() {
 
 export default function DespachosV2({ pedidoInicialId = "" }: { pedidoInicialId?: string }) {
   const logistica = useLogisticaSegura()
+  const [fechaOperacion, setFechaOperacion] = useState(() => periodoProduccionInicial().desde)
   const accionLogistica = useRef(false), lecturaDetalle = useRef(0), lecturaPedidos = useRef(0)
   const [pedidos, setPedidos] = useState<
     PedidoDespachoDb[]
@@ -145,6 +147,7 @@ export default function DespachosV2({ pedidoInicialId = "" }: { pedidoInicialId?
     setReservaActiva(null)
     setDetalleReserva([])
     setCantidadesDespacho({})
+    setFechaOperacion(periodoProduccionInicial().desde)
     setNumeroFactura("")
 
     try {
@@ -198,6 +201,7 @@ export default function DespachosV2({ pedidoInicialId = "" }: { pedidoInicialId?
       if (lectura !== lecturaDetalle.current) return
       setDetallePedido(detallesDb)
       setReservaActiva(reservaDb)
+      setFechaOperacion(reservaDb?.fecha_operacion ?? periodoProduccionInicial().desde)
       setNumeroFactura(reservaDb?.numero_factura ?? "")
       setDetalleReserva(detallesReservaDb)
       setCantidadesDespacho(
@@ -612,11 +616,11 @@ export default function DespachosV2({ pedidoInicialId = "" }: { pedidoInicialId?
     setAlertaFefo("")
 
     try {
-      const datos = { pedidoId: pedidoSeleccionado.id, cantidades }
+      const datos = { pedidoId: pedidoSeleccionado.id, fechaOperacion, cantidades }
       const revision = await preverLogisticaDb("PREPARAR", datos)
       if (!revision.puede_ejecutar) throw new Error(revision.bloqueos.join(" "))
       const fillRate = revision.total_pedido ? ((revision.unidades / revision.total_pedido) * 100).toFixed(1) : "0.0"
-      if (!window.confirm(`¿Preparar el pedido ${revision.numero_pedido_cliente || revision.pedido_id} mediante FEFO?\n\nA reservar: ${revision.unidades} de ${revision.total_pedido} unidades\nFill Rate previsto: ${fillRate}%${revision.parcial ? "\nPreparación parcial" : ""}\n\nSe reserva inventario; todavía no se registra la salida.`)) return
+      if (!window.confirm(`¿Preparar el pedido ${revision.numero_pedido_cliente || revision.pedido_id} mediante FEFO?\nFecha real de despacho: ${fechaOperacion}\n\nA reservar: ${revision.unidades} de ${revision.total_pedido} unidades\nFill Rate previsto: ${fillRate}%${revision.parcial ? "\nPreparación parcial" : ""}\n\nSe reserva inventario; todavía no se registra la salida.`)) return
       const r = await logistica.ejecutar("PREPARAR", datos, revision)
       setMensaje(`Pedido preparado: ${r.resumen.unidades} unidades reservadas por FEFO. No se registró una salida de inventario.`)
 
@@ -722,11 +726,11 @@ export default function DespachosV2({ pedidoInicialId = "" }: { pedidoInicialId?
     if (reservaActiva.pedido_id !== pedidoSeleccionado.id) { setError("Actualiza el pedido y su reserva antes de confirmar."); return }
     accionLogistica.current = true; setProcesando(true); setMensaje(""); setError("")
     try {
-      const datos = { reservaId: reservaActiva.id, numeroFactura: numeroFactura.trim(), cantidades: crearPayloadDespacho() }
+      const datos = { reservaId: reservaActiva.id, fechaOperacion, numeroFactura: numeroFactura.trim(), cantidades: crearPayloadDespacho() }
       const revision = await preverLogisticaDb("DESPACHAR", datos)
       if (!revision.puede_ejecutar) throw new Error(revision.bloqueos.join(" "))
       const fillRate = revision.total_pedido ? (revision.unidades / revision.total_pedido * 100).toFixed(1) : "0.0"
-      const confirmacion = window.confirm(`¿Confirmas el despacho del pedido ${revision.numero_pedido_cliente || revision.pedido_id}?\n\nSolicitado: ${revision.total_pedido} unidades\nA despachar: ${revision.unidades} unidades\nFill Rate: ${fillRate}%\nFactura: ${datos.numeroFactura || "SIN NÚMERO · quedará pendiente de vincular"}${revision.parcial ? "\n\nEl pedido quedará cerrado con estas cantidades, sin saldo pendiente." : ""}\n\nLa factura, el control de conciliación y la salida de inventario se confirmarán juntos.`)
+      const confirmacion = window.confirm(`¿Confirmas el despacho del pedido ${revision.numero_pedido_cliente || revision.pedido_id}?\nFecha real de despacho: ${fechaOperacion}\n\nSolicitado: ${revision.total_pedido} unidades\nA despachar: ${revision.unidades} unidades\nFill Rate: ${fillRate}%\nFactura: ${datos.numeroFactura || "SIN NÚMERO · quedará pendiente de vincular"}${revision.parcial ? "\n\nEl pedido quedará cerrado con estas cantidades, sin saldo pendiente." : ""}\n\nLa factura, el control de conciliación y la salida de inventario se confirmarán juntos.`)
       if (!confirmacion) return
       const r = await logistica.ejecutar("DESPACHAR", datos, revision)
       limpiarSeleccion()
@@ -801,6 +805,10 @@ export default function DespachosV2({ pedidoInicialId = "" }: { pedidoInicialId?
                 </span>
               </div>
 
+              <section style={{ padding: "16px 0" }}>
+                <label>Fecha real del despacho<input type="date" aria-label="Fecha real del despacho" value={reservaActiva?.estado === "DESPACHADA" ? reservaActiva.fecha_despacho ?? "" : fechaOperacion} max={periodoProduccionInicial().hasta} disabled={bloqueoOperacion || !!reservaActiva} onChange={e => setFechaOperacion(e.target.value)} style={{ ...campo, display: "block" }} /></label>
+                <p>Para cargar pendientes, elige el día en que salió el producto antes de preparar. FEFO y el Kardex usan esta fecha. La fecha y hora de registro se conservan. Puedes preparar para mañana; la salida se confirma en su día. Carga cada día en orden; para cambiar la fecha de una reserva, libérala y vuelve a preparar.</p>
+              </section>
               <section className="dispatch-general-data" style={datosGenerales}>
                 <Dato
                   titulo="Bodega"
