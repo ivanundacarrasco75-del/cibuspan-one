@@ -15,7 +15,15 @@ export async function consultarArranqueOperativo(): Promise<EstadoArranque> {
 export async function obtenerCatalogoArranque() {
   const { data, error } = await supabase.rpc("inv_arranque_catalogo")
   if (error) throw new Error(error.message)
-  return data as CatalogoArranque
+  const catalogo = data as CatalogoArranque
+  if (catalogo.pt.length) {
+    const { data: productos, error: errorProductos } = await supabase.from("productos")
+      .select("id,codigo_lote,vida_util_dias").in("id", catalogo.pt.map(a => a.id))
+    if (errorProductos) throw new Error(`No se pudieron consultar las reglas de lote y vencimiento. ${errorProductos.message}`)
+    const reglas = new Map((productos ?? []).map(p => [p.id, p]))
+    catalogo.pt = catalogo.pt.map(a => ({ ...a, codigo_lote: reglas.get(a.id)?.codigo_lote ?? null, vida_util_dias: reglas.get(a.id)?.vida_util_dias ?? null }))
+  }
+  return catalogo
 }
 export async function preverArranqueOperativo(inicio: string, conteos: ConteosArranque) {
   const { data, error } = await supabase.rpc(conteos.alcance === "MP" ? "inv_arranque_prever_mp" : "inv_arranque_prever", { p_inicio: inicio, p_conteos: conteos })

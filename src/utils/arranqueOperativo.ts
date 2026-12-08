@@ -1,6 +1,8 @@
+import { vencimientoInicial } from "./inventarioInicialExcel"
+
 export type GrupoArranque = "mp" | "pt" | "semi"
 export type AlcanceArranque = "COMPLETO" | "PT" | "MP"
-export type ArticuloArranque = { id: string; codigo: string; codigo_contable?: string | null; nombre: string; unidad: string; activo: boolean; saldo: number; saldo_kardex?: number }
+export type ArticuloArranque = { id: string; codigo: string; codigo_contable?: string | null; nombre: string; unidad: string; activo: boolean; saldo: number; saldo_kardex?: number; codigo_lote?: string | null; vida_util_dias?: number | null }
 export type LotePtArranque = { id: string; producto_id: string; lote: string; fecha_produccion: string; fecha_vencimiento: string; cantidad: number; inv_archivo_id: string | null }
 export type LoteSemiArranque = { id: string; semielaborado_tipo_id: string; fecha_produccion: string; lote_interno: string; disponible: number; convertido: number; cantidad_inicial: number }
 export type CatalogoArranque = {
@@ -28,6 +30,15 @@ export type ResultadoArranque = { estado: "APLICADO"; solicitud_id: string; fech
 export const uuidArranque = (s: unknown): s is string => typeof s === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s)
 export const fechaArranque = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s
 export function sumarDiaArranque(s: string, n = 1) { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+// Misma regla que Producción: DDMM + código de lote del SKU, y vida útil en días.
+export function datosLotePtArranque(fecha: string, articulo?: Pick<ArticuloArranque, "codigo_lote" | "vida_util_dias">) {
+  const codigo = articulo?.codigo_lote?.trim()
+  return {
+    fecha_produccion: fecha,
+    lote: fechaArranque(fecha) && codigo ? `${fecha.slice(8, 10)}${fecha.slice(5, 7)}${codigo.padStart(2, "0")}` : "",
+    fecha_vencimiento: vencimientoInicial(fecha, articulo?.vida_util_dias),
+  }
+}
 export function numeroArranque(s: string, entero = false): number {
   if (typeof s !== "string" || !/^\d+(?:[.,]\d{1,6})?$/.test(s.trim())) throw new Error("Completa la cantidad; una casilla vacía no es cero. Usa números sin separadores de miles.")
   const n = Number(s.trim().replace(",", "."))

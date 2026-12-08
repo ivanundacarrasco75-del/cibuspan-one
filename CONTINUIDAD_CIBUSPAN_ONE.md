@@ -1,5 +1,22 @@
 # Continuidad de CIBUSPAN ONE
 
+08/12/2026, **Lote y vencimiento automáticos en toma física de PT — pendiente de publicar**.
+Sobre main `e1ecec3`, checkout limpio antes del cambio en `codex/arranque-pt`.
+Al cambiar la fecha de elaboración en Arranque completo o Toma física de PT,
+se calcula el lote con la regla vigente de Producción (DDMM + codigo_lote del
+SKU, mínimo dos dígitos) y el vencimiento sumando vida_util_dias a elaboración.
+El catálogo consulta esos campos de productos por ID, incluidos los inactivos
+presentes en el conteo. Campos editables para contrastar con el empaque; sin
+configuración no se inventan datos. Cambiar fecha conserva cantidades y renueva
+el UUID de la fila para no sobrescribir la identidad de un lote histórico.
+Abrir/sincronizar un borrador conserva sus lotes y fechas previas. MP y semi
+conservan su comportamiento. No modifica inventarios reales ni requiere SQL.
+19 pruebas de arranque aprobadas, incluidas fechas inválidas, cambio de año,
+bisiesto, reglas ausentes y conservación de conteos/borradores. npm run build
+correcto, incluida PWA (aviso habitual de tamaño de bundles). Publicación
+pendiente de la respuesta a «¿Lo publicamos en la app?»; no desplegado.
+
+
 05/12/2026, **Flujo proyectado de 13 semanas**.
 Sobre main `51d7ac4`, sin cambios locales previos. Iván autoriza desarrollar la
 proyección. Nuevo modo Flujo proyectado conserva intacto el flujo real y sus

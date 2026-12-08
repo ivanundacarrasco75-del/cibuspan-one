@@ -4,7 +4,7 @@ import {createServer} from 'vite'
 import {fileURLToPath} from 'node:url'
 const server=await createServer({root:fileURLToPath(new URL('..',import.meta.url)),server:{middlewareMode:true},appType:'custom'})
 after(()=>server.close())
-const {crearBorradorArranque,leerBorradorArranque,sincronizarBorradorArranque,prepararConteosArranque,numeroArranque,vincularCodigoArranque,importarFilasArranque}=await server.ssrLoadModule('/src/utils/arranqueOperativo.ts')
+const {datosLotePtArranque,crearBorradorArranque,leerBorradorArranque,sincronizarBorradorArranque,prepararConteosArranque,numeroArranque,vincularCodigoArranque,importarFilasArranque}=await server.ssrLoadModule('/src/utils/arranqueOperativo.ts')
 const {crearControlArranque,ArranquePendienteError,ArranqueNoAplicadoError}=await server.ssrLoadModule('/src/utils/controlArranque.ts')
 const id=n=>`00000000-0000-0000-0000-${String(n).padStart(12,'0')}`
 const catalogo=()=>({hoy:'2026-10-24',mp:[{id:id(10),codigo:'00042',codigo_contable:null,nombre:'Harina',unidad:'KG',activo:true,saldo:20}],
@@ -114,4 +114,29 @@ test('Proyecto/usuario aíslan pendientes; fallo al limpiar conserva éxito conf
  assert.equal(control(a,()=>assert.fail(),undefined,{usuarioId:id(2)}).listar().length,0)
  const b=almacen();b.removeItem=()=>{throw Error('bloqueo')};assert.equal((await control(b,async()=>ok(110)).aplicar(intento(110))).estado,'APLICADO');assert.equal(b.length,1)
  assert.equal((await control(b,()=>assert.fail(),async()=>ok(110)).resolver(id(110))).estado,'APLICADO')
+})
+
+test('Elaboración calcula DDMM+código SKU y vencimiento por vida útil',()=>{
+ assert.deepEqual(datosLotePtArranque('2026-11-01',{codigo_lote:'8',vida_util_dias:21}),{
+  fecha_produccion:'2026-11-01',lote:'011108',fecha_vencimiento:'2026-11-22'})
+ assert.equal(datosLotePtArranque('2026-12-31',{codigo_lote:'12',vida_util_dias:21}).fecha_vencimiento,'2027-01-21')
+ assert.equal(datosLotePtArranque('2028-02-28',{codigo_lote:'01',vida_util_dias:2}).fecha_vencimiento,'2028-03-01')
+})
+test('Sin reglas o fecha válida no inventa lote ni vencimiento',()=>{
+ for(const fecha of ['', '2026-02-30']) {
+  const v=datosLotePtArranque(fecha,{codigo_lote:'01',vida_util_dias:21})
+  assert.equal(v.lote,'');assert.equal(v.fecha_vencimiento,'')
+ }
+ assert.equal(datosLotePtArranque('2026-11-01',{codigo_lote:null,vida_util_dias:21}).lote,'')
+ assert.equal(datosLotePtArranque('2026-11-01',{codigo_lote:'08',vida_util_dias:null}).fecha_vencimiento,'')
+ assert.equal(datosLotePtArranque('2026-11-01').lote,'')
+})
+test('El cálculo conserva conteo y no recalcula borradores existentes al abrirlos',()=>{
+ const {c,d}=listo();c.pt[0].codigo_lote='08';c.pt[0].vida_util_dias=21
+ const previo=d.pt[0].lotes[0]
+ assert.deepEqual(sincronizarBorradorArranque(d,c).pt[0].lotes[0],previo)
+ const editado={...previo,id:id(99),...datosLotePtArranque('2026-10-22',c.pt[0])}
+ assert.equal(editado.cantidad,'6');assert.equal(editado.id,id(99));assert.equal(editado.lote,'221008')
+ d.pt[0].lotes=[editado]
+ assert.equal(prepararConteosArranque(d,c).pt[0].lotes[0].lote,'221008')
 })
