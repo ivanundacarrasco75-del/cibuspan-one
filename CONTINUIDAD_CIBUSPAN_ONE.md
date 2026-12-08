@@ -1,6 +1,6 @@
 # Continuidad de CIBUSPAN ONE
 
-08/12/2026, **Arranque retroactivo y fechas reales de operación — preparado, sin instalar/publicar**.
+08/12/2026, **Arranque retroactivo y fechas reales de operación — instalado y publicado**.
 Sobre main `dbab9b9`, checkout limpio en `codex/arranque-pt`. Iván cargó en
 borrador el inventario al 30/11 y pide recuperar los días de diciembre. Lectura
 remota comprobó cortes PT/completo y MP vacíos y cero movimientos de Kardex y
@@ -37,12 +37,24 @@ fecha futura/anterior, lotes futuros, orden, permiso, token obsoleto, preparaci�
 para mañana, compatibilidad antigua y doble ingreso al mismo lote. npm run build
 correcto con PWA; solo aviso habitual de tamaño de bundles. Sin recorrido visual
 ni datos de prueba guardados en producción.
-Pendiente respuesta a «¿Lo publicamos en la app?». Tras aprobación: volver a
-comprobar main/estado remoto e historial; revisar e instalar únicamente SQL
-202612080001 y 202612080002 (sin db push de migraciones históricas), registrar
-solo esas versiones tras éxito, comprobar contratos/permisos y publicar frontend.
-No desplegar frontend con columnas/RPC aún sin instalar. El propietario confirmará
-su corte una sola vez y cargará compras/producción/despachos en orden por día real.
+Iván autorizó publicar. Revalidado main e historial remoto; siguen existiendo
+migraciones antiguas sin registrar. Se instalaron exclusivamente 202612080001 y
+202612080002 con db query --linked --file y ambas se registraron tras éxito.
+Huellas anteriores/posteriores idénticas de lotes, Kardex, pedidos, reservas,
+detalles de producción y conversiones; también de todas las vistas, funciones
+ajenas y ACL/propietario/configuración de los contratos modificados. Cortes y
+movimientos de diciembre siguieron vacíos durante la instalación. Se comprobó
+el plan puro con inicio 01/12 sin guardar inventario, las columnas date, helpers
+privados para anon/authenticated, marcadores de trazabilidad y ambas versiones.
+Fuente `99c31aa` en main, build con configuración operativa vigente, PWA correcta.
+Publicada en Pages `ddc5207e`. Dominio principal verificado por SHA-256 de 15
+archivos, incluidos Kardex, Despachos, Anexo, Dashboard y Finanzas; entrada
+index-BVxN5uLy.js. Supabase operativo eodcwkuexldsbomflthe, R2 y firma correctos.
+Sin pendientes de instalación/publicación. Falta el recorrido del propietario,
+confirmar su corte una sola vez con inicio 01/12 y cargar compras/producción/
+despachos en orden por fecha real. No se aplicó el conteo por él ni se crearon
+operaciones ficticias en la base real. Esta actualización documental no necesita
+otro despliegue.
 
 
 
