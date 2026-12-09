@@ -24,7 +24,11 @@ exteriores excluidos y opción Todos); octubre con semanas30/11–06/12 y07–13
 por factura/resumen, móvil, cero escrituras y cero errores JS. Build correcto.
 Archivos: plazosCobros.ts, CobrosConciliacion.tsx,
 pruebas/verificar_plazos_cobros.mjs y esta guía. Sin SQL nuevo ni cambios en la
-base. Publicación pendiente.
+base. Fuente `e5933f7` publicada en Pages, despliegue `9c9c3bbb`; verificación
+pública correcta por SHA-256 de61 archivos, incluidos CobrosConciliacion, FlujoCaja,
+ProyeccionCaja, Despachos, Anexo, Kardex, arranqueOperativoRepository y los módulos
+vigentes de Finanzas/Compras/Ventas/Dashboard. Supabase operativo, R2 y firma
+conservados. Sin pendientes de instalación/publicación.
 
 08/12/2026, **Arranque retroactivo y fechas reales de operación — instalado y publicado**.
 Sobre main `dbab9b9`, checkout limpio en `codex/arranque-pt`. Iván cargó en
