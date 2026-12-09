@@ -1,5 +1,31 @@
 # Continuidad de CIBUSPAN ONE
 
+09/12/2026, **Semana de pago única desde emisión más plazo de cobro**.
+Sobre main `5be63d7`, incorporado antes de editar para conservar flujo de caja,
+inventario y fechas retroactivas publicados. Iván muestra rangos de dos semanas
+para Tuti y pide una semana de lunes a domingo a partir de emisión más60 días.
+previsionCobro ahora calcula la fecha exacta de emisión + plazo y toma sólo su
+semana, en lugar de desplazar toda la semana emisora. Ejemplo 27/09 +60 =26/11,
+semana23–29/11; 24,29 y30/09 quedan también en23–29/11. 04 y07/10 quedan
+en30/11–06/12. Reglas de21 días y contra factura conservadas; vencimientos
+editados expresamente siguen usando la semana de su fecha. No se cambian
+vencimientos guardados, ventas, retenciones, cobros ni depósitos.
+Resumen/filtro conserva semanas distintas de siete días: deduplica semanas
+iguales sin juntar las consecutivas en un rango mayor. Seleccionar varias
+facturas/mes puede mostrar varias semanas separadas y filtra por su unión;
+no asigna ni concilia movimientos automáticamente. Texto de ayuda actualizado.
+La fecha prevista usada por Flujo de caja no cambia, sólo la ventana semanal.
+14 pruebas de plazos y regresión de proyección correctas: ejemplos reales de
+fechas, lunes/domingo,60 días exactos, fin de mes/año, bisiesto, semana ISO,
+vencimiento manual, clientes conocidos/desconocidos, prefijo Emisión, huecos y
+semanas consecutivas separadas. Chrome simulado correcto: septiembre cuatro
+facturas23–29/11, sólo dos depósitos de ocho en esa semana (límites incluidos,
+exteriores excluidos y opción Todos); octubre con semanas30/11–06/12 y07–13/12
+por factura/resumen, móvil, cero escrituras y cero errores JS. Build correcto.
+Archivos: plazosCobros.ts, CobrosConciliacion.tsx,
+pruebas/verificar_plazos_cobros.mjs y esta guía. Sin SQL nuevo ni cambios en la
+base. Publicación pendiente.
+
 08/12/2026, **Arranque retroactivo y fechas reales de operación — instalado y publicado**.
 Sobre main `dbab9b9`, checkout limpio en `codex/arranque-pt`. Iván cargó en
 borrador el inventario al 30/11 y pide recuperar los días de diciembre. Lectura

@@ -42,22 +42,17 @@ export function previsionCobro(factura: FuentePlazo) {
     return semana ? { fecha: factura.vencimiento, desde: semana.desde, hasta: semana.hasta, dias, origen: "manual" as const } : null
   }
   if (dias === null || !sugerida) return null
-  // Desplaza la semana completa de emisión por el plazo y amplía a semanas
-  // completas de pago. Un plazo de 60 días puede abarcar dos semanas.
-  const desde = semanaEmisionCobro(sumarDias(emision.desde, dias)!)!.desde
-  const hasta = semanaEmisionCobro(sumarDias(emision.hasta, dias)!)!.hasta
-  return { fecha: sugerida, desde, hasta, dias, origen: "regla" as const }
+  // Primero se calcula emisión + plazo; después se toma sólo la semana
+  // de lunes a domingo que contiene esa fecha, sin desplazar la semana emisora.
+  const semana = semanaEmisionCobro(sugerida)!
+  return { fecha: sugerida, desde: semana.desde, hasta: semana.hasta, dias, origen: "regla" as const }
 }
 export function ventanasCobros(facturas: FuentePlazo[]) {
   const intervalos = facturas.flatMap(f => { const p = previsionCobro(f); return p ? [{ desde: p.desde, hasta: p.hasta }] : [] })
     .sort((a, b) => a.desde.localeCompare(b.desde) || a.hasta.localeCompare(b.hasta))
-  const unidas: Array<{ desde: string; hasta: string }> = []
-  for (const intervalo of intervalos) {
-    const anterior = unidas.at(-1)
-    if (anterior && intervalo.desde <= sumarDias(anterior.hasta, 1)!) anterior.hasta = anterior.hasta > intervalo.hasta ? anterior.hasta : intervalo.hasta
-    else unidas.push({ ...intervalo })
-  }
-  return unidas
+  // Reúne semanas iguales, pero no convierte semanas consecutivas en un
+  // rango de dos o más semanas en el resumen de previsiones.
+  return intervalos.filter((intervalo, indice) => indice === 0 || intervalo.desde !== intervalos[indice - 1].desde)
 }
 export function depositoEnSemanasCobro(fecha: string, ventanas: Array<{ desde: string; hasta: string }>) {
   return ventanas.some(v => fecha >= v.desde && fecha <= v.hasta)
