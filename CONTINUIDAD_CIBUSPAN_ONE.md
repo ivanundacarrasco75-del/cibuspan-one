@@ -1,5 +1,38 @@
 # Continuidad de CIBUSPAN ONE
 
+10/12/2026, **Auditoría de préstamos, maquinaria y depreciación, sólo lectura**.
+Sobre main `b6524ea` limpio/cotejado. Iván pide comprobar que los pagos de
+préstamos no se registren como gasto ni dupliquen el costo de maquinaria.
+Funciones y triggers remotos revisados: fin_guardar_prestamo y cuotas guardan
+control de obligaciones; fin_pagar_compra registra fin_pagos_compras y actualiza
+programación. El trigger de pagos sólo protege vínculos SRI/Excel; no genera
+resultados ni depreciación. El importador de desembolsos históricos tampoco
+escribe resultados. Las únicas funciones encontradas que escriben
+fin_resultados_mensuales son los dos importadores de reportes contables.
+Las vistas de devengo y resultado mensual toman reportes/clasificación,
+no tablas de pagos/préstamos/desembolsos. El margen neto suma cuentas del
+estado de resultados una vez, sin añadir cuotas bancarias.
+Datos:2 préstamos,6 cuotas y2 pagos nuevos (noviembre); pagos históricos de
+préstamos presentes en desembolsos. En resultados enero–septiembre no hay
+cuentas de activos/pasivos ni cuentas nombradas como capital de préstamo;
+sí intereses USD6749,12 y depreciación mensual maquinaria1534,94 + muebles14,79
+(total nueve meses USD13947,57). Sin duplicados período/cuenta. No se encontró
+duplicación automática en el cálculo de la pérdida neta del sistema.
+Límite material: cuotas actuales controlan importe total, no separación
+capital/interés/cargos. No hay registro de activos fijos o tabla de amortización
+en la base. Libro mayor cargado:208 movimientos, sólo cuentas de clase6;
+no permite verificar asientos de capital ni el costo/cálculo individual de
+cada máquina. No certificar la contabilización de origen ni la vida útil,
+valor residual o depreciación acumulada sin cuadro de activos fijos y tablas
+de amortización originales. Las búsquedas textuales no sustituyen ese cruce.
+No asumir que préstamos observados financiaron maquinaria: sin vínculo de
+activo registrado. Ninguna reclasificación ni cambio de importes ejecutado.
+Diagnósticos privados ignorados por Git: auditoria-prestamos-esquema/datos/
+historico/limites; sólo documentación de continuidad modificada. Compilación
+del estado auditado correcta. Publicación de app anterior conservada; no hay
+SQL nuevo ni publicación necesaria. Verificación individual de activos/cuotas
+pendiente de recibir los documentos de origen indicados arriba.
+
 10/12/2026, **Barras de EBITDA y margen neto mensual**.
 Sobre main `9662f98`, limpio y cotejado con origin/main. Iván pide barras por
 mes: positivos verdes y negativos rojos, manteniendo total anual de EBITDA
