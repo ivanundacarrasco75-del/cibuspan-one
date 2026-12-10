@@ -1,5 +1,36 @@
 # Continuidad de CIBUSPAN ONE
 
+10/12/2026, **UPLOAD: 14 accesos aprobados y fecha real de última carga**.
+Sobre main `5986696`, limpio y cotejado con origin/main antes de editar.
+Iván seleccionó las opciones1,6,7,10,11,15,16,17,18,19,20,21,23,24;
+confirmó incluir Libro mayor. Depósitos provienen del estado bancario, sin
+tarjeta separada; excluidos los ingresos manuales y las demás opciones.
+Nuevo módulo global UPLOAD en Layout, con14 tarjetas, búsqueda, última fecha,
+archivo/periodo disponibles, botón Actualizar fechas y regreso desde la carga.
+Reutiliza las pantallas existentes; abre importación individual de devoluciones,
+roles, resultados y órdenes históricas. Kardex abre saldo inicial sólo cuando
+sus restricciones de arranque lo permiten. Los tres documentos contables
+abren su pantalla común; Favorita/Santa María abren Documentos de pago.
+No se modifican DashboardV2, importadores, documentos, saldos ni conciliaciones.
+Acceso derivado del permiso de cada pantalla, sin conceder opciones hermanas.
+Consulta de lectura `upload_consultar` restringida a perfiles activos y fuentes
+autorizadas. Fuentes guardadas existentes, no fechas de documentos ni selección
+de archivos. Separa PDF/Excel de resultados y Favorita/Santa María; ignora OP
+no completadas. Sin carga muestra «Sin cargas registradas»; errores de consulta
+se distinguen de ausencia de carga. Individuales usan guardado DOCUMENTO sin
+fuente masiva; su nombre de archivo no quedó registrado históricamente.
+Archivos: Upload.tsx/upload.css, catálogo y repositorio upload, App/Layout,
+permisosAplicacion, apertura opcional en Devoluciones, CostosIndirectos,
+ProduccionV2/ImportacionOrdenesHistoricas y KardexInventario; dos pruebas nuevas.
+38 pruebas aprobadas, build correcto. Chrome simulado:14 tarjetas, búsqueda,
+actualización/retorno, errores, móvil390px, perfil limitado a inventario,
+sin escrituras ni errores JS. SQL nuevo `202612100001` instalado por query
+individual y registrado sólo tras éxito; no db push ni SQL antiguo aplicado.
+Comprobación real de lectura como iunda:14 tarjetas,13 con fecha registrada;
+inventario inicial sin registro. Pendiente en este estado: publicación y
+verificación pública de la compilación final. Última publicación anterior
+conservada hasta completarla; no afirmar UPLOAD publicado todavía.
+
 09/12/2026, **Semana de pago única desde emisión más plazo de cobro**.
 Sobre main `5be63d7`, incorporado antes de editar para conservar flujo de caja,
 inventario y fechas retroactivas publicados. Iván muestra rangos de dos semanas

@@ -180,6 +180,7 @@ function CampoFechaCorta({
 }
 
 type Props = {
+  abrirImportacion?: boolean
   vistaInicial?: "SUGERIDA" | "INGRESADA"
   soloHistorial?: boolean
 }
@@ -187,6 +188,7 @@ type Props = {
 export default function ProduccionV2({
   vistaInicial = "SUGERIDA",
   soloHistorial = false,
+  abrirImportacion = false,
 }: Props) {
   const [produccion, setProduccion] = useState<
     ProduccionSugeridaDb[]
@@ -2254,6 +2256,7 @@ export default function ProduccionV2({
           </div>
 
           <ImportacionOrdenesHistoricas
+            abiertoInicial={abrirImportacion}
             alCompletar={cargarProduccionesIngresadas}
           />
 

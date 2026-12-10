@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { filtrarModulosPermitidos, PANTALLA_MENU_COMERCIAL, PANTALLA_MENU_INVENTARIO, PANTALLA_FACTURAS_COMPRAS, PANTALLA_MENU_COMPRAS, PANTALLA_MENU_FINANZAS, PANTALLA_MENU_PRODUCCION, PANTALLAS_DOCUMENTOS_COMPRAS } from "../../utils/permisosAplicacion"
 import LogoCibuspan from "../LogoCibuspan"
+import { PANTALLA_UPLOAD } from "../../utils/catalogoUpload"
 
 type LayoutProps = {
   pantalla: string
@@ -13,6 +14,7 @@ type LayoutProps = {
 }
 
 type IconoNombre =
+  | "upload"
   | "inicio"
   | "comercial"
   | "produccion"
@@ -32,6 +34,7 @@ type ItemSubmenu = {
 
 type Modulo = {
   id:
+    | "UPLOAD"
     | "Inicio"
     | "Comercial"
     | "Producción"
@@ -95,6 +98,9 @@ const modulos: Modulo[] = [
     items: [],
   },
   {
+    id: "UPLOAD", etiqueta: "UPLOAD", icono: "upload", entrada: PANTALLA_UPLOAD, items: [],
+  },
+  {
     id: "Administración",
     etiqueta: "Administración",
     icono: "administracion",
@@ -112,6 +118,7 @@ const modulos: Modulo[] = [
 ]
 
 function moduloDePantalla(pantalla: string): Modulo["id"] {
+  if (pantalla === PANTALLA_UPLOAD) return "UPLOAD"
   if (pantalla === "Dashboard" || pantalla.startsWith("Dashboard ·")) return "Inicio"
 
   if (pantalla.startsWith("Comercial ·")) return "Comercial"
@@ -502,6 +509,7 @@ function Icono({ nombre }: { nombre: IconoNombre }) {
         <path d="M16 13v4M14 15h4" />
       </>
     ),
+    upload: <><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6" /></>,
     administracion: (
       <>
         <circle cx="12" cy="12" r="3" />

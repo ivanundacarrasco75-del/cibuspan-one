@@ -16,6 +16,7 @@ import ComparacionConsumosOp from "./ComparacionConsumosOp"
 import { ajustarFechasOrdenesHistoricas, claveOrdenHistorica } from "../../utils/fechasOrdenesHistoricas"
 
 type Props = {
+  abiertoInicial?: boolean
   alCompletar: () => Promise<void> | void
 }
 
@@ -41,9 +42,9 @@ function fecha(fechaIso: string | null) {
   return `${dia}/${mes}/${anio}`
 }
 
-export default function ImportacionOrdenesHistoricas({ alCompletar }: Props) {
+export default function ImportacionOrdenesHistoricas({ alCompletar, abiertoInicial = false }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const [abierto, setAbierto] = useState(false)
+  const [abierto, setAbierto] = useState(abiertoInicial)
   const [archivo, setArchivo] = useState<File | null>(null)
   const [resultado, setResultado] = useState<ResultadoOrdenesProduccionExcel | null>(null)
   const [fechasProduccion, setFechasProduccion] = useState<Record<string, string>>({})

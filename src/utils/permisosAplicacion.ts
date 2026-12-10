@@ -1,3 +1,4 @@
+import { DOCUMENTOS_UPLOAD, PANTALLA_UPLOAD } from "./catalogoUpload.ts"
 import { ALIASES_PERMISOS, ARBOL_PERMISOS, rutasDeNodo, RUTAS_SOLO_ADMIN } from "../../supabase/functions/_shared/catalogoPermisos.ts"
 
 export const PANTALLA_MENU_COMPRAS = "Compras · Resumen"
@@ -62,6 +63,7 @@ export function puedeAbrirPantalla(
   pantalla: string, rol: string, permitidas: readonly string[], denegadas: readonly string[] = [],
 ): boolean {
   const ruta = ALIASES_PERMISOS[pantalla] ?? pantalla
+  if (ruta === PANTALLA_UPLOAD) return !denegadas.includes(ruta) && DOCUMENTOS_UPLOAD.some(d => puedeAbrirPantalla(d.ruta, rol, permitidas, denegadas))
   if (ruta === "Casa Masa" || ruta.startsWith("Casa Masa ·")) return false
   if (ruta === PANTALLA_PRODUCCION_MICROS) return !denegadas.includes(ruta) && puedeAbrirPantalla("Producción · Producción",rol,permitidas,denegadas)
   if (ruta === PANTALLA_STOCK_BODEGA_PT) return !denegadas.includes(ruta) &&

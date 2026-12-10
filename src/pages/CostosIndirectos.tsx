@@ -64,8 +64,8 @@ function porcentaje(valor: number | null | undefined) {
   })}%`
 }
 
-export default function CostosIndirectos() {
-  const [vista, setVista] = useState<Vista>("PYG")
+export default function CostosIndirectos({ vistaInicial = "PYG" }: { vistaInicial?: Vista }) {
+  const [vista, setVista] = useState<Vista>(vistaInicial)
   const [resultados, setResultados] = useState<ResultadoMensualDb[]>([])
   const [margenes, setMargenes] = useState<MargenBrutoMensualDb[]>([])
   const [importaciones, setImportaciones] = useState<

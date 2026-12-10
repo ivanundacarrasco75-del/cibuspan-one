@@ -15,7 +15,7 @@ const numero = (valor: number) => Number(valor).toLocaleString("es-EC", { maximu
 const clave = (a: ArticuloKardex) => `${a.tipo}:${a.id}`
 type FilaRevision = LineaInventarioInicial & { hoja: string; incluir: boolean; lotes: LoteInicial[] }
 
-export default function KardexInventario() {
+export default function KardexInventario({ abrirCargaInicial = false }: { abrirCargaInicial?: boolean }) {
   const [articulos, setArticulos] = useState<ArticuloKardex[]>([])
   const [lotes, setLotes] = useState<LoteKardex[]>([])
   const [tipo, setTipo] = useState<TipoInventario>("MATERIA_PRIMA")
@@ -76,6 +76,7 @@ export default function KardexInventario() {
     setArticulos(datos.articulos); setLotes(datos.lotes)
     setInicio(estado)
     mostrarArranque(corteNuevo)
+    if (abrirCargaInicial && !corteNuevo.aplicado && !corteNuevo.corte_mp) setVista("INICIAL")
     if (estado.activo) { setReiniciar(false); setCorte("2026-09-30") }
     return datos
   }

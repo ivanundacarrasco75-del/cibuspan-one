@@ -1,0 +1,9 @@
+.upload-modulo{padding:22px;color:#123047;max-width:1500px;margin:auto;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;text-align:left}
+.upload-modulo p{text-align:left}
+.upload-cabecera{display:flex;align-items:center;justify-content:space-between;gap:16px}.upload-cabecera h1{margin:0;font-size:28px;color:#123047}.upload-cabecera p{margin:6px 0}
+.upload-modulo button,.upload-modulo input{font:inherit}.upload-cabecera button{border:1px solid #b8c9d8;border-radius:6px;background:white;padding:10px;cursor:pointer}
+.upload-buscar{display:flex;align-items:center;gap:10px;margin:20px 0}.upload-buscar input{padding:10px;border:1px solid #b8c9d8;border-radius:6px;max-width:400px;width:100%;min-width:0}
+.upload-tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px}
+.upload-tarjeta{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:9px;padding:20px;background:white;border:1px solid #d5dfe7;border-radius:12px;color:#123047;cursor:pointer;min-width:0}
+.upload-tarjeta:hover{border-color:#00a99e;box-shadow:0 3px 12px #12304712}.upload-tarjeta:focus-visible{outline:3px solid #00a99e;outline-offset:2px}.upload-tarjeta strong{font-size:18px}.upload-grupo{color:#087c7b;font-size:12px;font-weight:700}.upload-fecha{margin-top:6px;font-size:13px}.upload-fecha b{display:block;margin-top:4px}.upload-archivo{font-size:12px;overflow-wrap:anywhere;color:#536575}.upload-periodo{font-size:12px;color:#536575}.upload-abrir{margin-top:auto;padding-top:10px;color:#087c7b;font-weight:700}.upload-error{padding:12px;background:#fff1ee;color:#9a3024;border-radius:6px}
+@media(max-width:600px){.upload-modulo{padding:14px}.upload-buscar{align-items:flex-start;flex-direction:column}.upload-tarjetas{grid-template-columns:1fr}.upload-cabecera{align-items:flex-start}}

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import type { Session } from "@supabase/supabase-js"
+import { PANTALLA_UPLOAD, type DocumentoUpload } from "./utils/catalogoUpload"
 
 import { supabase } from "./lib/supabase"
 
@@ -23,6 +24,7 @@ import {
 // Esto reduce mucho el JavaScript inicial de la app y evita cargar importadores,
 // PDF/Excel y pantallas pesadas que no se están usando.
 const DashboardV2 = lazy(() => import("./pages/DashboardV2"))
+const Upload = lazy(() => import("./pages/Upload"))
 const ComprasSri = lazy(() => import("./pages/ComprasSri"))
 const ComprasResumen = lazy(() => import("./pages/ComprasResumen"))
 const FinanzasResumen = lazy(() => import("./pages/FinanzasResumen"))
@@ -151,11 +153,13 @@ function App() {
   useEffect(() => { if (pantalla !== PANTALLA_CUENTAS_POR_PAGAR) setCargaNomina(undefined) }, [pantalla])
   const [revisionDevolucionId,setRevisionDevolucionId] = useState('')
   useEffect(()=>{if(pantalla!=='Comercial · Devoluciones' && pantalla!=='Devoluciones')setRevisionDevolucionId('')},[pantalla])
+  const [entradaUpload, setEntradaUpload] = useState<DocumentoUpload | null>(null)
+  useEffect(() => { if (entradaUpload && pantalla !== entradaUpload.ruta) setEntradaUpload(null) }, [pantalla, entradaUpload])
   const [vistaRolesPago, setVistaRolesPago] = useState<VistaRolesPago>("MENU")
   const enRolesPago = pantalla === "Roles de pago" || pantalla === "Pagos y Finanzas · Roles de pago"
 
   useEffect(() => {
-    setVistaRolesPago("MENU")
+    setVistaRolesPago(entradaUpload?.id === "roles" ? "IMPORTAR" : "MENU")
   }, [pantalla])
   const usuarioConPerfilRef = useRef<string | null>(null)
   const puedeAcceder = useCallback((destino: string) => !!perfil?.activo &&
@@ -347,6 +351,8 @@ function App() {
       // ---------------------------------------------------------
       // INICIO
       // ---------------------------------------------------------
+      case PANTALLA_UPLOAD:
+        return <Upload puedeAcceder={puedeAcceder} abrir={d => { setEntradaUpload(d); setPantalla(d.ruta) }} />
       case "Dashboard":
         return <DashboardV2 cambiarPantalla={setPantalla} />
 
@@ -387,7 +393,7 @@ function App() {
 
       case "Comercial · Devoluciones":
       case "Devoluciones":
-        return <Devoluciones documentoInicialId={revisionDevolucionId} />
+        return <Devoluciones documentoInicialId={revisionDevolucionId} vistaInicial={entradaUpload?.id === "devolucion" ? "INGRESO" : undefined} />
 
       case "Dashboard · Comercial":
       case "Comercial · Análisis":
@@ -450,7 +456,7 @@ function App() {
       case "Producción · Planificación":
       case "Producción · Producción":
       case "Producción":
-        return <ProduccionV2 />
+        return <ProduccionV2 vistaInicial={entradaUpload?.id === "produccion" ? "INGRESADA" : undefined} abrirImportacion={entradaUpload?.id === "produccion"} />
 
       case "Producción · Fórmulas":
       case "Preformulación":
@@ -493,7 +499,7 @@ function App() {
 
       case "Inventario y Despachos · Kardex":
       case "Compras · Kardex":
-        return <KardexInventario />
+        return <KardexInventario abrirCargaInicial={entradaUpload?.id === "inventario"} />
 
       case "Inventario y Despachos · Historial":
       case "Historial despachos":
@@ -550,7 +556,7 @@ function App() {
       // PAGOS Y FINANZAS
       // ---------------------------------------------------------
       case "Pagos y Finanzas · Resultados":
-        return <CostosIndirectos />
+        return <CostosIndirectos vistaInicial={entradaUpload?.id === "balance_resultados" ? "IMPORTAR" : undefined} />
 
       case "Pagos y Finanzas · Rentabilidad":
         return <RentabilidadComercial />
@@ -608,7 +614,7 @@ function App() {
 
       case PANTALLA_CXC:
       case PANTALLA_COBROS:
-        return <CobrosConciliacion key={pantalla} puedeEditar={puedeAcceder(PANTALLA_CXC)} puedeConciliar={puedeAcceder(PANTALLA_COBROS)} tabInicial={pantalla === PANTALLA_COBROS ? "Conciliar" : "Facturas y saldos"} />
+        return <CobrosConciliacion key={pantalla} puedeEditar={puedeAcceder(PANTALLA_CXC)} puedeConciliar={puedeAcceder(PANTALLA_COBROS)} tabInicial={entradaUpload?.id === "favorita" || entradaUpload?.id === "santamaria" ? "Documentos de pago" : pantalla === PANTALLA_COBROS ? "Conciliar" : "Facturas y saldos"} />
       case "Pagos y Finanzas · Tesorería":
         return <FlujoCaja />
 
@@ -644,6 +650,7 @@ function App() {
       puedeAcceder={puedeAcceder}
       regresarRolesPago={enRolesPago && vistaRolesPago !== "MENU" ? () => setVistaRolesPago("MENU") : undefined}
     >
+      {entradaUpload && pantalla === entradaUpload.ruta && puedeAcceder(pantalla) && <div style={{ padding: "12px 20px" }}><button onClick={() => setPantalla(PANTALLA_UPLOAD)}>← Volver a UPLOAD</button><span style={{ marginLeft: 12 }}>{entradaUpload.nombre}</span></div>}
       <Suspense fallback={<CargandoModulo />}>
         {puedeAcceder(pantalla) ? renderPantalla() : <section style={{ padding: 24 }}><p role="alert">No tienes acceso a esta pantalla. Solicita al administrador los permisos correspondientes.</p></section>}
       </Suspense>

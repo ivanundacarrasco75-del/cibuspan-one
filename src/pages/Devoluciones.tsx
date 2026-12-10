@@ -510,12 +510,12 @@ function extraerCantidadesDocumentoGenerico(
   }
 }
 
-export default function Devoluciones({documentoInicialId=''}:{documentoInicialId?:string}) {
+export default function Devoluciones({documentoInicialId='', vistaInicial='IMPORTAR'}:{documentoInicialId?:string; vistaInicial?:VistaDevoluciones}) {
   const archivoRef =
     useRef<HTMLInputElement | null>(null)
 
   const [vista, setVista] =
-    useState<VistaDevoluciones>(documentoInicialId ? "HISTORIAL" : "IMPORTAR")
+    useState<VistaDevoluciones>(documentoInicialId ? "HISTORIAL" : vistaInicial)
 
   const [clientes, setClientes] = useState<
     ClienteDevolucionDb[]
@@ -535,7 +535,7 @@ export default function Devoluciones({documentoInicialId=''}:{documentoInicialId
   const [clienteId, setClienteId] = useState("")
   const [bodegaId, setBodegaId] = useState("")
   const [origenRegistro, setOrigenRegistro] =
-    useState<OrigenRegistro>("MANUAL")
+    useState<OrigenRegistro>(vistaInicial === "INGRESO" ? "DOCUMENTO" : "MANUAL")
   const [documentoReferencia, setDocumentoReferencia] =
     useState("")
   const [motivo, setMotivo] = useState(
