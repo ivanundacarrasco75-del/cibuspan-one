@@ -48,6 +48,7 @@ import {
 } from "../repositories/rentabilidadRepository"
 import { ETIQUETAS_AREA_NOMINA, type AreaNomina } from "../utils/rolesPagoPdf"
 import { inicioConsultaFacturacion } from "../utils/facturacionRevision"
+import { obtenerResultadosNetosRevision } from "../repositories/resultadoNetoRevisionRepository"
 
 type ProduccionResumen = {
   id: string
@@ -331,17 +332,19 @@ function porcentajeVariacion(actual: number, anterior: number) {
 }
 
 async function cargarDevengoRevision(desde: string, hasta: string): Promise<DevengoRevision[]> {
-  const [devengo, cierres] = await Promise.all([
+  const [devengo, cierres, netos] = await Promise.all([
     supabase.from("fin_vw_costos_gastos_mensual")
       .select("periodo,ventas_netas,costo_venta,cif_operativo,gasto_especifico_cliente,gasto_general,ebitda")
       .gte("periodo", desde).lte("periodo", hasta),
     supabase.from("fin_vw_cierre_contable_mensual")
       .select("periodo").gte("periodo", desde).lte("periodo", hasta).eq("mes_cerrado", true),
+    obtenerResultadosNetosRevision(desde, hasta).catch(() => null),
   ])
   if (devengo.error) throw devengo.error
   if (cierres.error) throw cierres.error
   const mesesCerrados = new Set((cierres.data ?? []).map((fila) => fila.periodo))
   return (devengo.data ?? []).filter((fila) => mesesCerrados.has(fila.periodo))
+    .map(fila => ({ ...fila, resultado_neto: netos?.get(fila.periodo) ?? null }))
 }
 
 export default function DashboardV2({

@@ -1,5 +1,40 @@
 # Continuidad de CIBUSPAN ONE
 
+10/12/2026, **Barras de EBITDA y margen neto mensual**.
+Sobre main `9662f98`, limpio y cotejado con origin/main. Iván pide barras por
+mes: positivos verdes y negativos rojos, manteniendo total anual de EBITDA
+arriba, y otro gráfico de margen total después de impuestos y financieros.
+Reemplazada la tabla de EBITDA por barras horizontales con cero central,
+importe exacto, mes, tooltip y leyenda. Verde#15803d, rojo#dc2626; el último
+mes conserva su color por signo, sin heredar el color de otras gráficas.
+Nuevo panel de margen neto mensual: resultado final / ventas netas, con margen
+y resultado neto acumulados; ambos usan meses contables con cierre confirmado
+y el año seleccionado. EBITDA y sus cifras permanecen intactos.
+Resultado final obtenido de todas las cuentas firmadas de fin_resultados_mensuales
+(créditos negativos/débitos positivos), lectura paginada con sesión y permisos
+existentes. Incluye depreciación, financieros e impuestos del reporte una vez;
+no estima impuestos pendientes ni usa retenciones, IVA bancario o desembolsos.
+Se comprobó que descontar sólo los rubros fuera de EBITDA no cuadra en todos
+los meses; la suma de cuentas sí coincide con resultado_ejercicio de los nueve
+meses. Sin cuentas/permisos o fallo de lectura muestra neto no disponible;
+no inventa cero ni impide consultar EBITDA. Sin SQL nuevo ni cambios de datos.
+Comprobación real enero–septiembre2026:483 cuentas,9 meses, resultado neto
+USD-15865,45, margen-2,9479566%; EBITDA anual USD4258,60. Acceso de lectura
+verificado como iunda. No presentar los impuestos no registrados como pagados
+o como provisión incluida. Archivos: src/components/dashboard/RevisionOperativa.tsx
+y .css, BarrasMensualesRevision.tsx; src/pages/DashboardV2.tsx;
+src/utils/ebitdaRevision.ts y resultadoNetoRevision.ts;
+src/repositories/resultadoNetoRevisionRepository.ts;
+pruebas/verificar_resultado_neto_revision.mjs y verificar_resultado_neto_lectura.mjs;
+y esta guía. Quince pruebas aprobadas, más lectura simulada de1002 cuentas
+(paginación, orden/límites, sesión, fallo y sólo GET). Chrome correcto:
+9 barras por gráfico,5 rojas/4 verdes de EBITDA, total arriba, resultado neto
+con depreciación/financieros/impuestos simulados, colores positivos/negativos
+también en última fila, fallo neto preserva EBITDA, móvil390px sin desborde,
+panel de costos y navegación conservados, cero escrituras/errores JS.
+Compilación final correcta. Pendiente en este estado: publicación y verificación
+pública de los gráficos.
+
 10/12/2026, **EBITDA mensual y acumulado anual en Revisión operativa**.
 Sobre main `b6bd1ef`, limpio y cotejado con origin/main. Iván pide mostrar
 todos los meses y total anual hasta el último reporte contable en la zona

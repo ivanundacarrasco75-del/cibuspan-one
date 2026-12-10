@@ -29,12 +29,17 @@
 .revision-alerta { color: #91441f; }
 .revision-grafico-cifra, .revision-grafico-barras { font-variant-numeric: tabular-nums; }
 .revision-grafico small { color: #51617a; font-size: 12px; }
-.revision-ebitda { grid-row: span 2; }
-.revision-ebitda-tabla { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
-.revision-ebitda-tabla th, .revision-ebitda-tabla td { padding: 7px 4px; border-bottom: 1px solid #e3eaf1; text-align: right; white-space: nowrap; }
-.revision-ebitda-tabla th:first-child { text-align: left; }
-.revision-ebitda-tabla tbody th { font-weight: 500; text-transform: capitalize; }
-.revision-ebitda-tabla tfoot { font-weight: 750; background: var(--cibuspan-fondo); }
+.revision-barras-signo .revision-grafico-pista { height: 12px; }
+.revision-grafico-barras.revision-barras-signo { gap: 6px; margin: 4px 0; }
+.revision-barras-signo li, .revision-barras-signo li > span, .revision-barras-signo li > strong { line-height: 1.25; }
+.revision-ebitda small, .revision-neto small { line-height: 1.4; }
+.revision-barras-signo .revision-barra-cero { position: absolute; left: 50%; top: -2px; width: 1px; height: 16px; background: #94a3b8; }
+.revision-grafico-barras.revision-barras-signo li[data-signo="positivo"] .revision-grafico-pista > span { background: #15803d; }
+.revision-grafico-barras.revision-barras-signo li[data-signo="negativo"] .revision-grafico-pista > span { background: #dc2626; }
+.revision-grafico-barras.revision-barras-signo li[data-signo="cero"] .revision-grafico-pista > span { background: #64748b; }
+.revision-barras-leyenda { display: flex; gap: 12px; }
+.revision-barras-leyenda > span:first-child { color: #15803d; }
+.revision-barras-leyenda > span:last-child { color: #dc2626; }
 .revision-grafico button { justify-self: start; min-height: 30px; margin-top: 2px; }
 .revision-operativa .revision-grafico-corte { margin: 0; }
 .revision-operativa .revision-operativa-detalle > summary { border: 0; padding: 4px 0; }
@@ -150,12 +155,10 @@
 .revision-operativa-indicadores dd { margin: 3px 0 0; font-size: 18px; font-weight: 750; }
 
 @media (max-width: 950px) {
-  .revision-ebitda { grid-row: auto; grid-column: span 2; }
   .revision-operativa-columnas { grid-template-columns: 1fr; }
   .revision-graficos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 540px) {
-  .revision-ebitda { grid-column: auto; }
   .revision-graficos { grid-template-columns: 1fr; }
   .revision-grafico-ancho { grid-column: auto; }
 }

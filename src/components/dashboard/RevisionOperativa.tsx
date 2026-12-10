@@ -3,6 +3,7 @@ import type { VentaDiariaDb } from "../../repositories/ventasRepository"
 import { desplazarMes, GraficoRevision, mesRevision } from "./GraficosRevisionOperativa"
 import { resumirFacturacionRevision } from "../../utils/facturacionRevision"
 import { resumirEbitdaAnual } from "../../utils/ebitdaRevision"
+import BarrasMensualesRevision from "./BarrasMensualesRevision"
 import "./RevisionOperativa.css"
 
 type Rango = { desde: string; hasta: string }
@@ -15,6 +16,7 @@ export type DevengoRevision = {
   gasto_especifico_cliente: number | null
   gasto_general: number | null
   ebitda: number | null
+  resultado_neto?: number | null
 }
 
 const rubros = [
@@ -144,18 +146,26 @@ function EbitdaAnual({ filas, anio }: { filas: DevengoRevision[] | null; anio: s
     <div className="revision-grafico-cifra"><strong className={resumen.total === null ? "" : resumen.total >= 0 ? "revision-mejora" : "revision-alerta"}>{resumen.total === null ? "—" : usd.format(resumen.total)}</strong></div>
     {resumen.margen !== null && <small>Margen acumulado: {porcentaje(resumen.margen)}</small>}
     {resumen.meses.length > 0 ? <>
-      <table className="revision-ebitda-tabla" aria-label={`EBITDA por mes de ${anio}`}>
-        <thead><tr><th>Mes</th><th>EBITDA USD</th><th>Margen</th></tr></thead>
-        <tbody>{resumen.meses.map(m => <tr key={m.periodo}>
-          <th scope="row">{mesRevision(m.periodo)}</th>
-          <td className={m.ebitda === null ? "" : m.ebitda >= 0 ? "revision-mejora" : "revision-alerta"}>{m.ebitda === null ? "Sin dato" : usd.format(m.ebitda)}</td>
-          <td>{m.margen === null ? "—" : porcentaje(m.margen)}</td>
-        </tr>)}</tbody>
-        <tfoot><tr><th>Total {anio}</th><td>{resumen.total === null ? "—" : usd.format(resumen.total)}</td><td>{resumen.margen === null ? "—" : porcentaje(resumen.margen)}</td></tr></tfoot>
-      </table>
+      <BarrasMensualesRevision puntos={resumen.meses.map(m => ({ periodo: m.periodo, valor: m.ebitda }))} formato={usd.format} etiqueta={`EBITDA por mes de ${anio}`} />
       {resumen.total === null && <small>Faltan meses para completar el acumulado anual.</small>}
       <small>Reportes contables con cierre confirmado. Año del período seleccionado.</small>
     </> : <p>{filas === null ? "Devengo no disponible." : `Sin reportes contables cerrados de ${anio}.`}</p>}
+  </section>
+}
+
+function MargenNetoAnual({ filas, anio }: { filas: DevengoRevision[] | null; anio: string }) {
+  const resumen = resumirEbitdaAnual(filas, anio)
+  const porcentaje = (valor: number) => `${decimal.format(valor)} %`
+  return <section className="revision-operativa-panel revision-grafico revision-neto" aria-label={`Margen neto mensual ${anio}`}>
+    <h3>Margen neto mensual · {anio}</h3>
+    <small>Después de gastos financieros e impuestos registrados en resultados.</small>
+    <div className="revision-grafico-cifra"><strong>{resumen.margenNeto === null ? "—" : porcentaje(resumen.margenNeto)}</strong></div>
+    <small>Margen acumulado{resumen.ultimo ? ` hasta ${mesRevision(resumen.ultimo, "long")}` : ""}.</small>
+    {resumen.netoTotal !== null && <small>Resultado neto acumulado: {usd.format(resumen.netoTotal)}</small>}
+    {resumen.meses.some(m => m.margenNeto !== null)
+      ? <BarrasMensualesRevision puntos={resumen.meses.map(m => ({ periodo: m.periodo, valor: m.margenNeto }))} formato={porcentaje} etiqueta={`Margen neto por mes de ${anio}`} />
+      : <p>{filas === null || resumen.meses.length ? "Resultado neto no disponible para los meses consultados." : `Sin reportes contables cerrados de ${anio}.`}</p>}
+    <small>Resultado neto / ventas netas. Incluye depreciaciones y los impuestos y financieros del reporte; no estima impuestos pendientes.</small>
   </section>
 }
 
@@ -215,6 +225,7 @@ function GraficosOperativos({ datos, actual, anterior, tasa, tasaAnterior, verCo
           faltante={datos.ventas === null || datos.devoluciones === null ? "Datos de ventas o devoluciones no disponibles." : "Sin unidades facturadas para calcular la tasa."} indice subeEsBueno={false}>
           <button type="button" onClick={verDevoluciones}>Ver devoluciones</button>
         </GraficoRevision>
+        <MargenNetoAnual filas={datos.devengo} anio={actual.hasta.slice(0, 4)} />
       </div>
     </>
   )

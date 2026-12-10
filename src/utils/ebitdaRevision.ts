@@ -1,4 +1,4 @@
-type MesContable = { periodo: string; ebitda: number | null; ventas_netas: number | null }
+type MesContable = { periodo: string; ebitda: number | null; ventas_netas: number | null; resultado_neto?: number | null }
 const valido = (valor: number | null | undefined): valor is number => valor != null && Number.isFinite(Number(valor))
 
 export function resumirEbitdaAnual(filas: MesContable[] | null, anio: string) {
@@ -14,11 +14,17 @@ export function resumirEbitdaAnual(filas: MesContable[] | null, anio: string) {
     const fila = porMes.get(periodo)
     const ebitda = valido(fila?.ebitda) ? Number(fila.ebitda) : null
     const ventas = valido(fila?.ventas_netas) ? Number(fila.ventas_netas) : null
-    return { periodo, ebitda, ventas, margen: ebitda !== null && ventas !== null && ventas > 0 ? 100 * ebitda / ventas : null }
+    const resultadoNeto = valido(fila?.resultado_neto) ? Number(fila.resultado_neto) : null
+    return { periodo, ebitda, ventas, resultadoNeto,
+      margen: ebitda !== null && ventas !== null && ventas > 0 ? 100 * ebitda / ventas : null,
+      margenNeto: resultadoNeto !== null && ventas !== null && ventas > 0 ? 100 * resultadoNeto / ventas : null }
   })
   const completo = meses.length > 0 && meses.every(m => m.ebitda !== null)
   const total = completo ? meses.reduce((s, m) => s + Math.round(m.ebitda! * 100), 0) / 100 : null
   const ventas = meses.length > 0 && meses.every(m => m.ventas !== null)
     ? meses.reduce((s, m) => s + Math.round(m.ventas! * 100), 0) / 100 : null
-  return { meses, ultimo, total, margen: total !== null && ventas !== null && ventas > 0 ? 100 * total / ventas : null }
+  const netoTotal = meses.length > 0 && meses.every(m => m.resultadoNeto !== null)
+    ? meses.reduce((s, m) => s + Math.round(m.resultadoNeto! * 100), 0) / 100 : null
+  return { meses, ultimo, total, margen: total !== null && ventas !== null && ventas > 0 ? 100 * total / ventas : null,
+    netoTotal, margenNeto: netoTotal !== null && ventas !== null && ventas > 0 ? 100 * netoTotal / ventas : null }
 }
