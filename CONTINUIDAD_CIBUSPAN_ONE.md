@@ -32,8 +32,11 @@ y esta guía. Quince pruebas aprobadas, más lectura simulada de1002 cuentas
 con depreciación/financieros/impuestos simulados, colores positivos/negativos
 también en última fila, fallo neto preserva EBITDA, móvil390px sin desborde,
 panel de costos y navegación conservados, cero escrituras/errores JS.
-Compilación final correcta. Pendiente en este estado: publicación y verificación
-pública de los gráficos.
+Compilación final correcta. Fuente `87bcd14` incorporada a main y publicada
+en Pages, despliegue `cc821418`. Verificación pública correcta por SHA-256
+de64 archivos, incluido DashboardV2 y sus estilos; Finanzas, Compras, Inventario
+y UPLOAD vigentes conservados. Supabase operativo, R2 y firma comprobados.
+Sin pendientes de instalación ni publicación de estos gráficos.
 
 10/12/2026, **EBITDA mensual y acumulado anual en Revisión operativa**.
 Sobre main `b6bd1ef`, limpio y cotejado con origin/main. Iván pide mostrar
