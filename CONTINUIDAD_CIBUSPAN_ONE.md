@@ -19,17 +19,25 @@ de archivos. Separa PDF/Excel de resultados y Favorita/Santa María; ignora OP
 no completadas. Sin carga muestra «Sin cargas registradas»; errores de consulta
 se distinguen de ausencia de carga. Individuales usan guardado DOCUMENTO sin
 fuente masiva; su nombre de archivo no quedó registrado históricamente.
-Archivos: Upload.tsx/upload.css, catálogo y repositorio upload, App/Layout,
-permisosAplicacion, apertura opcional en Devoluciones, CostosIndirectos,
-ProduccionV2/ImportacionOrdenesHistoricas y KardexInventario; dos pruebas nuevas.
+Archivos: src/pages/Upload.tsx, src/pages/upload.css,
+src/utils/catalogoUpload.ts, src/repositories/uploadRepository.ts, src/App.tsx,
+src/components/layout/Layout.tsx, src/utils/permisosAplicacion.ts,
+src/pages/Devoluciones.tsx, src/pages/CostosIndirectos.tsx,
+src/pages/ProduccionV2.tsx, src/components/produccion/ImportacionOrdenesHistoricas.tsx,
+src/pages/KardexInventario.tsx, pruebas/verificar_upload.mjs,
+pruebas/verificar_upload_sql.mjs, SQL nuevo indicado abajo y esta guía.
 38 pruebas aprobadas, build correcto. Chrome simulado:14 tarjetas, búsqueda,
 actualización/retorno, errores, móvil390px, perfil limitado a inventario,
 sin escrituras ni errores JS. SQL nuevo `202612100001` instalado por query
 individual y registrado sólo tras éxito; no db push ni SQL antiguo aplicado.
 Comprobación real de lectura como iunda:14 tarjetas,13 con fecha registrada;
-inventario inicial sin registro. Pendiente en este estado: publicación y
-verificación pública de la compilación final. Última publicación anterior
-conservada hasta completarla; no afirmar UPLOAD publicado todavía.
+inventario inicial sin registro. Fuente `4cd167f` incorporada a main y publicada
+en Pages, despliegue `264c438e`. Verificación pública final correcta por SHA-256
+de64 archivos, incluidos Upload JS/CSS, catálogo, navegación y los módulos
+vigentes de Finanzas, Compras, Ventas, Producción, Inventario y Dashboard.
+Supabase operativo, R2 y firma conservados. Sin pendientes de instalación ni
+publicación de UPLOAD. Las cargas futuras siguen realizándose en las pantallas
+de origen; este cambio no importa documentos ni concilia movimientos.
 
 09/12/2026, **Semana de pago única desde emisión más plazo de cobro**.
 Sobre main `5be63d7`, incorporado antes de editar para conservar flujo de caja,
