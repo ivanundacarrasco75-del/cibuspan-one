@@ -24,7 +24,11 @@ nueve meses, pérdidas y total, márgenes, consulta anual incluso con filtro
 abril, año vacío y fallo de lectura diferenciados, ausencia de tarjeta y
 consulta bancaria, costos/facturación preservados, móvil390px sin desborde,
 cero escrituras y errores JS. Sin SQL nuevo ni modificación de datos.
-Pendiente en este estado: publicación y cotejo público de esta compilación.
+Fuente `8a7e56c` incorporada a main y publicada en Pages, despliegue `3c4088a6`.
+Verificación pública correcta por SHA-256 de64 archivos, incluido DashboardV2,
+sus estilos y los módulos vigentes de Finanzas, Compras, Inventario y UPLOAD.
+Supabase operativo, R2 y firma conservados. Sin pendientes de instalación
+ni publicación de este panel.
 
 10/12/2026, **Gráfico de facturación independiente del cierre contable**.
 Sobre main `28f4991` limpio y cotejado con origin/main. Iván selecciona diciembre
