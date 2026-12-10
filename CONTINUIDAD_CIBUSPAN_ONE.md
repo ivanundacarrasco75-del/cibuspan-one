@@ -25,8 +25,12 @@ y esta guía. Cinco pruebas aprobadas y build correcto. Chrome simulado correcto
 serie julio–diciembre con cierre septiembre, importe de diciembre y comparación,
 sin registros de diciembre no retrocede a septiembre, filtro noviembre,
 fallo de lectura, costos conservados, móvil y cero escrituras/errores JS.
-Sin SQL nuevo ni cambios de datos. Pendiente en este estado: publicación y
-verificación pública; UPLOAD ya publicado permanece incluido.
+Sin SQL nuevo ni cambios de datos. Fuente `2177865` incorporada a main y
+publicada en Pages, despliegue `8300d210`. Verificación pública correcta por
+SHA-256 de64 archivos, incluido DashboardV2 y los módulos vigentes de Finanzas,
+Compras, Inventario y UPLOAD. Supabase operativo, R2 y firma conservados.
+Sin pendientes de instalación/publicación de esta corrección; sigue faltando
+cargar ventas posteriores al23/11 para que aparezcan facturas de diciembre.
 
 10/12/2026, **UPLOAD: 14 accesos aprobados y fecha real de última carga**.
 Sobre main `5986696`, limpio y cotejado con origin/main antes de editar.
