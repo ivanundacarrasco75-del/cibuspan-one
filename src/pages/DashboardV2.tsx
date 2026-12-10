@@ -4,7 +4,6 @@ import DashboardPilotoPanel from "../components/dashboard/DashboardPilotoPanel"
 import DashboardRentabilidadPilotoPanel from "../components/dashboard/DashboardRentabilidadPilotoPanel"
 import DashboardCostosGastosPanel from "../components/dashboard/DashboardCostosGastosPanel"
 import RevisionOperativa, { type DevengoRevision } from "../components/dashboard/RevisionOperativa"
-import { obtenerSaldosBancariosRevision, type SaldoBancarioRevision } from "../repositories/bancosRevisionRepository"
 import KpiKam from "./KpiKam"
 import { supabase } from "../lib/supabase"
 import {
@@ -374,7 +373,6 @@ export default function DashboardV2({
     ventas: VentaDiariaDb[] | null
     devoluciones: DevolucionListadoDb[] | null
     devengo: DevengoRevision[] | null
-    bancos: SaldoBancarioRevision[] | null
   } | null>(null)
   const [ventasSemanales, setVentasSemanales] = useState<VentaSemanalDb[]>([])
   const [facturas, setFacturas] = useState<FacturaDetalleDb[]>([])
@@ -504,16 +502,14 @@ export default function DashboardV2({
           void Promise.all([
             ventasDiariasSeguras(inicioConsultaFacturacion({ desde: rangoDesde, hasta: rangoHasta }, comparacion), rangoHasta),
             devolucionesPromise.catch(() => null),
-            cargarDevengoRevision(mesDesde, rangoHasta).catch(() => null),
-            obtenerSaldosBancariosRevision(mesDesde, rangoHasta).catch(() => null),
-          ]).then(([ventas, devolucionesRevision, devengo, bancos]) => {
+            cargarDevengoRevision(mesDesde, `${rangoHasta.slice(0, 4)}-12-31`).catch(() => null),
+          ]).then(([ventas, devolucionesRevision, devengo]) => {
             if (solicitudActual !== solicitudCargaRef.current) return
             setRevisionOperativa({
               clave: claveCarga,
               ventas: ventas.error ? null : ventas.data,
               devoluciones: devolucionesRevision,
               devengo,
-              bancos,
             })
           })
         }

@@ -1,8 +1,8 @@
 import type { DevolucionListadoDb } from "../../repositories/devolucionRepository"
 import type { VentaDiariaDb } from "../../repositories/ventasRepository"
-import type { SaldoBancarioRevision } from "../../repositories/bancosRevisionRepository"
 import { desplazarMes, GraficoRevision, mesRevision } from "./GraficosRevisionOperativa"
 import { resumirFacturacionRevision } from "../../utils/facturacionRevision"
+import { resumirEbitdaAnual } from "../../utils/ebitdaRevision"
 import "./RevisionOperativa.css"
 
 type Rango = { desde: string; hasta: string }
@@ -119,7 +119,6 @@ type Datos = {
   ventas: VentaDiariaDb[] | null
   devoluciones: DevolucionListadoDb[] | null
   devengo: DevengoRevision[] | null
-  bancos: SaldoBancarioRevision[] | null
 }
 
 function rangoMes(periodo: string): Rango {
@@ -136,8 +135,28 @@ function etiquetaContable(rango: Rango) {
     : etiquetaRango(rango)
 }
 
-function margenDevengo(resumen: ReturnType<typeof resumirDevengo>) {
-  return resumen && resumen.ventas > 0 ? 100 * resumen.ebitda / resumen.ventas : null
+function EbitdaAnual({ filas, anio }: { filas: DevengoRevision[] | null; anio: string }) {
+  const resumen = resumirEbitdaAnual(filas, anio)
+  const porcentaje = (valor: number) => `${decimal.format(valor)} %`
+  return <section className="revision-operativa-panel revision-grafico revision-ebitda" aria-label={`EBITDA mensual y acumulado ${anio}`}>
+    <h3>EBITDA mensual · {anio}</h3>
+    <small>Acumulado anual{resumen.ultimo ? ` hasta ${mesRevision(resumen.ultimo, "long")}` : ""}</small>
+    <div className="revision-grafico-cifra"><strong className={resumen.total === null ? "" : resumen.total >= 0 ? "revision-mejora" : "revision-alerta"}>{resumen.total === null ? "—" : usd.format(resumen.total)}</strong></div>
+    {resumen.margen !== null && <small>Margen acumulado: {porcentaje(resumen.margen)}</small>}
+    {resumen.meses.length > 0 ? <>
+      <table className="revision-ebitda-tabla" aria-label={`EBITDA por mes de ${anio}`}>
+        <thead><tr><th>Mes</th><th>EBITDA USD</th><th>Margen</th></tr></thead>
+        <tbody>{resumen.meses.map(m => <tr key={m.periodo}>
+          <th scope="row">{mesRevision(m.periodo)}</th>
+          <td className={m.ebitda === null ? "" : m.ebitda >= 0 ? "revision-mejora" : "revision-alerta"}>{m.ebitda === null ? "Sin dato" : usd.format(m.ebitda)}</td>
+          <td>{m.margen === null ? "—" : porcentaje(m.margen)}</td>
+        </tr>)}</tbody>
+        <tfoot><tr><th>Total {anio}</th><td>{resumen.total === null ? "—" : usd.format(resumen.total)}</td><td>{resumen.margen === null ? "—" : porcentaje(resumen.margen)}</td></tr></tfoot>
+      </table>
+      {resumen.total === null && <small>Faltan meses para completar el acumulado anual.</small>}
+      <small>Reportes contables con cierre confirmado. Año del período seleccionado.</small>
+    </> : <p>{filas === null ? "Devengo no disponible." : `Sin reportes contables cerrados de ${anio}.`}</p>}
+  </section>
 }
 
 function GraficosOperativos({ datos, actual, anterior, tasa, tasaAnterior, verCostos, verDevoluciones }: {
@@ -158,18 +177,12 @@ function GraficosOperativos({ datos, actual, anterior, tasa, tasaAnterior, verCo
   const previo = resumenSeleccionado ? anterior : ultimo ? rangoMes(desplazarMes(ultimo, -1)) : null
   const resumen = resumenSeleccionado ?? (rango ? resumirDevengo(filas, rango) : null)
   const resumenPrevio = previo ? resumirDevengo(filas, previo) : null
-  const corte = rango ? desplazarMes(rango.hasta, 0) : null
-  const cortePrevio = previo && rangoMes(desplazarMes(previo.hasta, 0)).hasta === previo.hasta
-    ? desplazarMes(previo.hasta, 0) : null
-  const saldo = datos.bancos?.find((fila) => fila.periodo === corte)?.saldo ?? null
-  const saldoPrevio = datos.bancos?.find((fila) => fila.periodo === cortePrevio)?.saldo ?? null
   const facturacion = resumirFacturacionRevision(datos.ventas, actual, anterior)
   const ventas = facturacion.puntos.map(p => ({ etiqueta: mesRevision(p.periodo), valor: p.valor }))
   const par = (vigente: number | null, anterior: number | null) => [
     { etiqueta: previo ? etiquetaContable(previo) : "Anterior", valor: anterior },
     { etiqueta: rango ? etiquetaContable(rango) : "Actual", valor: vigente },
   ]
-  const margen = margenDevengo(resumen), margenAnterior = margenDevengo(resumenPrevio)
   const costos = resumen?.costos ?? null, costosPrevios = resumenPrevio?.costos ?? null
   const porcentaje = (valor: number) => `${decimal.format(valor)} %`
   const faltaDevengo = datos.devengo === null ? "Devengo no disponible." : "Sin cierre contable hasta la fecha elegida."
@@ -178,7 +191,7 @@ function GraficosOperativos({ datos, actual, anterior, tasa, tasaAnterior, verCo
     <>
       <p className="revision-grafico-corte">
         {`Facturación ${etiquetaRango(actual)} de ${actual.hasta.slice(0, 4)} · Comparación ${etiquetaRango(anterior)} · `}
-        {rango ? `Corte contable y bancario · ${etiquetaRango(rango)} de ${rango.hasta.slice(0, 4)}`
+        {rango ? `Corte contable · ${etiquetaRango(rango)} de ${rango.hasta.slice(0, 4)}`
           : "Corte contable pendiente"}
         {previo && resumenPrevio ? ` · Comparación ${etiquetaRango(previo)} de ${previo.hasta.slice(0, 4)}` : ""}
         {` · Devoluciones ${etiquetaRango(actual)} vs. ${etiquetaRango(anterior)}`}
@@ -191,10 +204,7 @@ function GraficosOperativos({ datos, actual, anterior, tasa, tasaAnterior, verCo
           {facturacion.actual === null && datos.ventas !== null && <small>Sin facturación registrada en el rango seleccionado.</small>}
           {facturacion.ultimaFecha && <small>Última fecha de factura consultada: {fechaCorta(facturacion.ultimaFecha)}/{facturacion.ultimaFecha.slice(0, 4)}.</small>}
         </GraficoRevision>
-        <GraficoRevision titulo="Margen EBITDA" vigente={margen} anterior={margenAnterior} puntos={par(margen, margenAnterior)}
-          formato={porcentaje} unidad="Margen EBITDA por período" faltante={resumen ? "Se necesitan ventas netas positivas." : faltaDevengo} indice>
-          {resumen && <small>EBITDA · {usd.format(resumen.ebitda)}</small>}
-        </GraficoRevision>
+        <EbitdaAnual filas={datos.devengo} anio={actual.hasta.slice(0, 4)} />
         <GraficoRevision titulo="Costos y gastos por devengo" vigente={costos} anterior={costosPrevios} puntos={par(costos, costosPrevios)}
           formato={usd.format} unidad="Costos y gastos operativos en USD" faltante={faltaDevengo} subeEsBueno={false}>
           <button type="button" onClick={verCostos}>Ver costos y gastos</button>
@@ -204,13 +214,6 @@ function GraficosOperativos({ datos, actual, anterior, tasa, tasaAnterior, verCo
           formato={porcentaje} unidad="Unidades devueltas atribuidas sobre unidades facturadas"
           faltante={datos.ventas === null || datos.devoluciones === null ? "Datos de ventas o devoluciones no disponibles." : "Sin unidades facturadas para calcular la tasa."} indice subeEsBueno={false}>
           <button type="button" onClick={verDevoluciones}>Ver devoluciones</button>
-        </GraficoRevision>
-        <GraficoRevision titulo="Saldo de bancos al cierre" vigente={saldo} anterior={saldoPrevio}
-          puntos={[{ etiqueta: cortePrevio ? mesRevision(cortePrevio) : "Anterior", valor: saldoPrevio },
-            { etiqueta: corte ? mesRevision(corte) : "Actual", valor: saldo }]}
-          formato={usd.format} unidad="Saldo de bancos en USD"
-          faltante={datos.bancos === null ? "Balance Comparativo no disponible." : "Sin saldo bancario para el cierre indicado."}>
-          {saldo !== null && corte && <small>Balance Comparativo · {mesRevision(corte, "long")}</small>}
         </GraficoRevision>
       </div>
     </>

@@ -1,5 +1,31 @@
 # Continuidad de CIBUSPAN ONE
 
+10/12/2026, **EBITDA mensual y acumulado anual en Revisión operativa**.
+Sobre main `b6bd1ef`, limpio y cotejado con origin/main. Iván pide mostrar
+todos los meses y total anual hasta el último reporte contable en la zona
+de EBITDA, retirando bancos. Sustituida la tarjeta comparativa de margen
+por un panel a la derecha: meses de enero al último reporte con cierre
+confirmado, EBITDA USD, margen mensual, total anual y margen acumulado
+calculado sobre ventas totales (no promedio de márgenes). Suma ganancias y
+pérdidas en centavos; meses ausentes, nulos o duplicados impiden presentar
+un acumulado anual completo. No inventa meses posteriores al último reporte.
+Año tomado del período seleccionado; consulta hasta diciembre de ese año
+para que un filtro de abril no oculte reportes posteriores del mismo año.
+Las demás tarjetas continúan aplicando su rango. Retirada sólo la tarjeta
+de bancos y su consulta de esta revisión; no borra datos ni cambia Tesorería.
+Conservados facturación, costos/devengo, devoluciones, pestañas y navegación.
+Comprobación real de sólo lectura: enero–septiembre2026, nueve meses cerrados,
+último reporte30/09, EBITDA acumulado USD4258,60 y margen0,7912897%.
+Archivos: src/components/dashboard/RevisionOperativa.tsx y .css,
+src/pages/DashboardV2.tsx, src/utils/ebitdaRevision.ts,
+pruebas/verificar_ebitda_revision.mjs y esta guía. Diez pruebas aprobadas
+(EBITDA y regresión de facturación), build correcto. Chrome simulado correcto:
+nueve meses, pérdidas y total, márgenes, consulta anual incluso con filtro
+abril, año vacío y fallo de lectura diferenciados, ausencia de tarjeta y
+consulta bancaria, costos/facturación preservados, móvil390px sin desborde,
+cero escrituras y errores JS. Sin SQL nuevo ni modificación de datos.
+Pendiente en este estado: publicación y cotejo público de esta compilación.
+
 10/12/2026, **Gráfico de facturación independiente del cierre contable**.
 Sobre main `28f4991` limpio y cotejado con origin/main. Iván selecciona diciembre
 pero la curva de ventas termina en septiembre. Causa comprobada en código:
