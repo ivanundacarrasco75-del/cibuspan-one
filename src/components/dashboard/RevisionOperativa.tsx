@@ -2,6 +2,7 @@ import type { DevolucionListadoDb } from "../../repositories/devolucionRepositor
 import type { VentaDiariaDb } from "../../repositories/ventasRepository"
 import type { SaldoBancarioRevision } from "../../repositories/bancosRevisionRepository"
 import { desplazarMes, GraficoRevision, mesRevision } from "./GraficosRevisionOperativa"
+import { resumirFacturacionRevision } from "../../utils/facturacionRevision"
 import "./RevisionOperativa.css"
 
 type Rango = { desde: string; hasta: string }
@@ -162,10 +163,8 @@ function GraficosOperativos({ datos, actual, anterior, tasa, tasaAnterior, verCo
     ? desplazarMes(previo.hasta, 0) : null
   const saldo = datos.bancos?.find((fila) => fila.periodo === corte)?.saldo ?? null
   const saldoPrevio = datos.bancos?.find((fila) => fila.periodo === cortePrevio)?.saldo ?? null
-  const ventas = corte ? Array.from({ length: 6 }, (_, i) => {
-    const periodo = desplazarMes(corte, i - 5)
-    return { etiqueta: mesRevision(periodo), valor: resumirDevengo(filas, rangoMes(periodo))?.ventas ?? null }
-  }) : []
+  const facturacion = resumirFacturacionRevision(datos.ventas, actual, anterior)
+  const ventas = facturacion.puntos.map(p => ({ etiqueta: mesRevision(p.periodo), valor: p.valor }))
   const par = (vigente: number | null, anterior: number | null) => [
     { etiqueta: previo ? etiquetaContable(previo) : "Anterior", valor: anterior },
     { etiqueta: rango ? etiquetaContable(rango) : "Actual", valor: vigente },
@@ -178,15 +177,19 @@ function GraficosOperativos({ datos, actual, anterior, tasa, tasaAnterior, verCo
   return (
     <>
       <p className="revision-grafico-corte">
+        {`Facturación ${etiquetaRango(actual)} de ${actual.hasta.slice(0, 4)} · Comparación ${etiquetaRango(anterior)} · `}
         {rango ? `Corte contable y bancario · ${etiquetaRango(rango)} de ${rango.hasta.slice(0, 4)}`
           : "Corte contable pendiente"}
         {previo && resumenPrevio ? ` · Comparación ${etiquetaRango(previo)} de ${previo.hasta.slice(0, 4)}` : ""}
         {` · Devoluciones ${etiquetaRango(actual)} vs. ${etiquetaRango(anterior)}`}
       </p>
       <div className="revision-graficos">
-        <GraficoRevision titulo="Ventas netas" vigente={resumen?.ventas ?? null} anterior={resumenPrevio?.ventas ?? null}
-          puntos={ventas} formato={usd.format} unidad="USD" faltante={faltaDevengo} tendencia>
-          {ventas.some(({ valor }) => valor !== null) && <small>Ventas mensuales · USD</small>}
+        <GraficoRevision titulo="Ventas facturadas" vigente={facturacion.actual} anterior={facturacion.anterior}
+          puntos={ventas} formato={usd.format} unidad="Facturación sin impuestos en USD"
+          faltante={datos.ventas === null ? "Facturación no disponible." : "Sin facturación registrada en los meses consultados."} tendencia>
+          <small>Importe del rango seleccionado · Evolución mensual sin impuestos hasta {fechaCorta(actual.hasta)}.</small>
+          {facturacion.actual === null && datos.ventas !== null && <small>Sin facturación registrada en el rango seleccionado.</small>}
+          {facturacion.ultimaFecha && <small>Última fecha de factura consultada: {fechaCorta(facturacion.ultimaFecha)}/{facturacion.ultimaFecha.slice(0, 4)}.</small>}
         </GraficoRevision>
         <GraficoRevision titulo="Margen EBITDA" vigente={margen} anterior={margenAnterior} puntos={par(margen, margenAnterior)}
           formato={porcentaje} unidad="Margen EBITDA por período" faltante={resumen ? "Se necesitan ventas netas positivas." : faltaDevengo} indice>

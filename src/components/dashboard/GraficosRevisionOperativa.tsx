@@ -55,7 +55,7 @@ export function GraficoRevision({
         </div>
       </figcaption>
       {valores.length === 0 ? <p>{faltante}</p> : tendencia ? (
-        <Tendencia puntos={puntos} formato={formato} />
+        <Tendencia puntos={puntos} formato={formato} titulo={titulo} />
       ) : (
         <ul className="revision-grafico-barras" aria-label={unidad}>
           {puntos.map(({ etiqueta, valor }, i) => {
@@ -78,7 +78,7 @@ export function GraficoRevision({
   )
 }
 
-function Tendencia({ puntos, formato }: { puntos: PuntoRevision[]; formato: (valor: number) => string }) {
+function Tendencia({ puntos, formato, titulo }: { puntos: PuntoRevision[]; formato: (valor: number) => string; titulo: string }) {
   const valores = puntos.flatMap(({ valor }) => valor === null ? [] : [valor])
   const minimo = Math.min(0, ...valores)
   const maximo = Math.max(1, ...valores)
@@ -88,7 +88,7 @@ function Tendencia({ puntos, formato }: { puntos: PuntoRevision[]; formato: (val
   })
   const descripcion = puntos.map(({ etiqueta, valor }) => `${etiqueta} ${valor === null ? "sin dato" : formato(valor)}`).join(", ")
   return (
-    <div className="revision-grafico-linea" role="img" aria-label={`Ventas netas en USD. ${descripcion}`}>
+    <div className="revision-grafico-linea" role="img" aria-label={`${titulo} en USD. ${descripcion}`}>
       <div className="revision-grafico-escala" aria-hidden="true">
         <span>{miles.format(maximo)}</span><span>{miles.format((maximo + minimo) / 2)}</span><span>{miles.format(minimo)}</span>
       </div>

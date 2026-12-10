@@ -48,6 +48,7 @@ import {
   type ReglaDistribucionDb,
 } from "../repositories/rentabilidadRepository"
 import { ETIQUETAS_AREA_NOMINA, type AreaNomina } from "../utils/rolesPagoPdf"
+import { inicioConsultaFacturacion } from "../utils/facturacionRevision"
 
 type ProduccionResumen = {
   id: string
@@ -501,7 +502,7 @@ export default function DashboardV2({
           mesHistorico.setMonth(mesHistorico.getMonth() - 12)
           const mesDesde = [fechaIsoLocal(mesHistorico), `${comparacion.desde.slice(0, 7)}-01`].sort()[0]
           void Promise.all([
-            ventasDiariasSeguras(comparacion.desde, rangoHasta),
+            ventasDiariasSeguras(inicioConsultaFacturacion({ desde: rangoDesde, hasta: rangoHasta }, comparacion), rangoHasta),
             devolucionesPromise.catch(() => null),
             cargarDevengoRevision(mesDesde, rangoHasta).catch(() => null),
             obtenerSaldosBancariosRevision(mesDesde, rangoHasta).catch(() => null),

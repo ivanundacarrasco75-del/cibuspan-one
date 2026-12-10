@@ -1,5 +1,33 @@
 # Continuidad de CIBUSPAN ONE
 
+10/12/2026, **Gráfico de facturación independiente del cierre contable**.
+Sobre main `28f4991` limpio y cotejado con origin/main. Iván selecciona diciembre
+pero la curva de ventas termina en septiembre. Causa comprobada en código:
+RevisionOperativa construía tanto la curva como el importe de ventas desde
+devengo cerrado y sustituía el período seleccionado por el último cierre.
+Ahora «Ventas facturadas» usa com_ventas_detalle sin impuestos/después de los
+descuentos de la venta; no se presenta como ventas netas contables. Consulta
+historia suficiente para seis meses hasta el mes elegido (o todo el rango si
+es mayor) y la comparación, suma las líneas una vez y limita al día final.
+El importe corresponde al rango seleccionado; la curva ofrece contexto mensual.
+Muestra última fecha de factura consultada; ausencia permanece sin dato,
+no cero inventado ni sustitución por un cierre anterior. Los costos, EBITDA,
+saldos, devengo, pestañas, filtros, comparaciones y navegación se conservan.
+Diagnóstico real de sólo lectura: ventas hasta23/11/2026; la carga del03/12
+incorporó una factura del27/09/2026. No existen ventas de diciembre en la fuente
+consultada. No afirmar que se cargaron facturas hasta03/12 ni inventar diciembre.
+Para ver ventas posteriores se requiere cargar ese detalle por Ventas/UPLOAD.
+Archivos: src/pages/DashboardV2.tsx (sólo import e inicio de consulta),
+src/components/dashboard/RevisionOperativa.tsx,
+src/components/dashboard/GraficosRevisionOperativa.tsx (etiqueta accesible),
+src/utils/facturacionRevision.ts, pruebas/verificar_facturacion_revision.mjs
+y esta guía. Cinco pruebas aprobadas y build correcto. Chrome simulado correcto:
+serie julio–diciembre con cierre septiembre, importe de diciembre y comparación,
+sin registros de diciembre no retrocede a septiembre, filtro noviembre,
+fallo de lectura, costos conservados, móvil y cero escrituras/errores JS.
+Sin SQL nuevo ni cambios de datos. Pendiente en este estado: publicación y
+verificación pública; UPLOAD ya publicado permanece incluido.
+
 10/12/2026, **UPLOAD: 14 accesos aprobados y fecha real de última carga**.
 Sobre main `5986696`, limpio y cotejado con origin/main antes de editar.
 Iván seleccionó las opciones1,6,7,10,11,15,16,17,18,19,20,21,23,24;
