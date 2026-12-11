@@ -9,6 +9,7 @@ type FilaDevolucionPiloto = {
   fechaOrigen: string
   cliente: string
   sku: string
+  nombre: string
   unidades: number
   valor: number
 }
@@ -221,7 +222,7 @@ export default function DashboardPilotoPanel({
   agrupacion: AgrupacionDashboard
 }) {
   const [autoserviciosSeleccionados, setAutoserviciosSeleccionados] = useState<string[]>([])
-  const [sku, setSku] = useState("TODOS")
+  const [skusSeleccionados, setSkusSeleccionados] = useState<string[] | null>(null)
 
   const datos = useMemo(() => {
     const ventasPeriodo = ventas.filter(
@@ -242,6 +243,7 @@ export default function DashboardPilotoPanel({
           fechaOrigen,
           cliente,
           sku: detalle.producto?.codigo ?? detalle.sku_documento ?? "Sin SKU",
+          nombre: detalle.producto?.nombre ?? detalle.sku_documento ?? "Sin producto",
           unidades: Number(detalle.unidades ?? 0),
           valor: Number(detalle.valor_total_documento ?? 0),
         })
@@ -283,16 +285,22 @@ export default function DashboardPilotoPanel({
       actual.venta += Number(item.total_sin_impuestos ?? 0)
       mapaSku.set(valor, actual)
     })
+    filasDevolucion.forEach(item => {
+      if (autoserviciosSeleccionados.length > 0 && !autoserviciosSeleccionados.includes(clienteClave(item.cliente))) return
+      const valor = normalizar(item.sku || "Sin SKU")
+      if (!mapaSku.has(valor)) mapaSku.set(valor, {valor, codigo:item.sku, nombre:item.nombre, venta:0})
+    })
+    const incluyeSku = (codigo:string) => skusSeleccionados === null || skusSeleccionados.includes(normalizar(codigo || "Sin SKU"))
     const skus = Array.from(mapaSku.values()).sort((a, b) => b.venta - a.venta)
 
     const ventasFiltradas = ventasCliente.filter(
-      (item) => sku === "TODOS" || normalizar(item.sku) === sku,
+      (item) => incluyeSku(item.sku),
     )
     const devolucionesFiltradas = filasDevolucion.filter(
       (item) =>
         (autoserviciosSeleccionados.length === 0 ||
           autoserviciosSeleccionados.includes(clienteClave(item.cliente))) &&
-        (sku === "TODOS" || normalizar(item.sku) === sku),
+        (incluyeSku(item.sku)),
     )
 
     const ventaTotal = ventasFiltradas.reduce(
@@ -356,7 +364,7 @@ export default function DashboardPilotoPanel({
       serie,
       ranking,
     }
-  }, [ventas, devoluciones, fechaDesde, fechaHasta, agrupacion, autoserviciosSeleccionados, sku])
+  }, [ventas, devoluciones, fechaDesde, fechaHasta, agrupacion, autoserviciosSeleccionados, skusSeleccionados])
 
   useEffect(() => {
     setAutoserviciosSeleccionados((actuales) => {
@@ -368,10 +376,12 @@ export default function DashboardPilotoPanel({
   }, [datos.autoservicios])
 
   useEffect(() => {
-    if (sku !== "TODOS" && !datos.skus.some((item) => item.valor === sku)) {
-      setSku("TODOS")
-    }
-  }, [sku, datos.skus])
+    setSkusSeleccionados(actuales => {
+      if (actuales === null) return actuales
+      const validos = actuales.filter(valor => datos.skus.some(item => item.valor === valor))
+      return validos.length === actuales.length ? actuales : validos
+    })
+  }, [datos.skus])
 
   const maxSerie = Math.max(
     1,
@@ -398,13 +408,13 @@ export default function DashboardPilotoPanel({
         <div>
           <span>DASHBOARD OFICIAL · COMERCIAL</span>
           <h2>Comercial interactivo</h2>
-          <p>{textoPeriodo(fechaDesde, fechaHasta)} · Selecciona uno o varios clientes y luego un SKU.</p>
+          <p>{textoPeriodo(fechaDesde, fechaHasta)} · Selecciona uno o varios clientes y varios SKU. Marca todos y desmarca los que quieras excluir.</p>
         </div>
         <button
           type="button"
           onClick={() => {
             setAutoserviciosSeleccionados([])
-            setSku("TODOS")
+            setSkusSeleccionados(null)
           }}
         >
           Restablecer filtros
@@ -417,7 +427,7 @@ export default function DashboardPilotoPanel({
             titulo="Clientes"
             seleccionarTodos={() => {
               setAutoserviciosSeleccionados([])
-              setSku("TODOS")
+              setSkusSeleccionados(null)
             }}
             opciones={datos.autoservicios.map((item) => ({
               valor: item.valor,
@@ -431,21 +441,24 @@ export default function DashboardPilotoPanel({
                   ? actuales.filter((item) => item !== valor)
                   : [...actuales, valor],
               )
-              setSku("TODOS")
+              setSkusSeleccionados(null)
             }}
           />
 
-          <SelectorBotones
+          <SelectorSkus
             titulo="SKU"
-            todosActivo={sku === "TODOS"}
-            seleccionarTodos={() => setSku("TODOS")}
+            seleccionarTodos={() => setSkusSeleccionados(null)}
             opciones={datos.skus.map((item) => ({
               valor: item.valor,
               etiqueta: item.nombre,
               detalle: item.codigo,
             }))}
-            valorActivo={sku}
-            seleccionar={setSku}
+            valoresActivos={skusSeleccionados}
+            limpiar={() => setSkusSeleccionados([])}
+            alternar={valor => setSkusSeleccionados(actuales => {
+              const seleccion = actuales ?? datos.skus.map(item => item.valor)
+              return seleccion.includes(valor) ? seleccion.filter(item => item !== valor) : [...seleccion, valor]
+            })}
           />
         </aside>
 
@@ -575,41 +588,35 @@ function SelectorClientes({
   )
 }
 
-function SelectorBotones({
-  titulo,
-  todosActivo,
-  seleccionarTodos,
-  opciones,
-  valorActivo,
-  seleccionar,
-}: {
-  titulo: string
-  todosActivo: boolean
-  seleccionarTodos: () => void
-  opciones: { valor: string; etiqueta: string; detalle: string }[]
-  valorActivo: string
-  seleccionar: (valor: string) => void
+function SelectorSkus({titulo, seleccionarTodos, opciones, valoresActivos, alternar, limpiar}: {
+  titulo:string
+  seleccionarTodos:()=>void
+  opciones:{valor:string;etiqueta:string;detalle:string}[]
+  valoresActivos:string[]|null
+  alternar:(valor:string)=>void
+  limpiar:()=>void
 }) {
-  return (
-    <section className="pilot-selector">
-      <header><span>FILTRO</span><h3>{titulo}</h3></header>
-      <div>
-        <button type="button" className={todosActivo ? "active" : ""} onClick={seleccionarTodos}>
-          <strong>Todos</strong><small>Vista completa</small>
-        </button>
-        {opciones.map((opcion) => (
-          <button
-            key={opcion.valor}
-            type="button"
-            className={valorActivo === opcion.valor ? "active" : ""}
-            onClick={() => seleccionar(opcion.valor)}
-          >
-            <strong>{opcion.etiqueta}</strong><small>{opcion.detalle}</small>
-          </button>
-        ))}
-      </div>
-    </section>
-  )
+  const seleccionados = opciones.filter(o => valoresActivos === null || valoresActivos.includes(o.valor)).length
+  const todos = opciones.length > 0 && seleccionados === opciones.length
+  return <section className="pilot-selector">
+    <header><span>FILTRO MÚLTIPLE</span><h3>{titulo}</h3><small className="pilot-selection-summary">{seleccionados} de {opciones.length} SKU seleccionados · Desmarca para excluir</small></header>
+    <div>
+      <label className={`pilot-check-row ${todos ? "active" : ""}`}>
+        <input type="checkbox" aria-label="Todos los SKU" checked={todos} disabled={!opciones.length}
+          ref={input => {if(input) input.indeterminate = seleccionados > 0 && !todos}}
+          onChange={() => todos ? limpiar() : seleccionarTodos()} />
+        <span><strong>Todos los SKU</strong><small>Marcar / desmarcar todos</small></span>
+      </label>
+      {opciones.map(opcion => {
+        const activo = valoresActivos === null || valoresActivos.includes(opcion.valor)
+        return <label key={opcion.valor} className={`pilot-check-row pilot-sku-row ${activo ? "active" : ""}`}>
+          <input type="checkbox" checked={activo} onChange={() => alternar(opcion.valor)} />
+          <span><strong>{opcion.etiqueta}</strong><small>{opcion.detalle}</small></span>
+        </label>
+      })}
+      {!opciones.length && <small className="pilot-selection-summary">Sin SKU para estos clientes y fechas.</small>}
+    </div>
+  </section>
 }
 
 function KpiPiloto({
@@ -651,6 +658,7 @@ const css = `
   .pilot-check-row small { flex:0 0 auto; color:#778596; font-size:7px; }
   .pilot-check-row.active { border-color:${CIAN}; background:linear-gradient(90deg,rgba(25,216,242,.18),rgba(255,22,136,.06)); box-shadow:inset 3px 0 ${CIAN}; }
   .pilot-check-row.active small { color:${CIAN}; }
+  .pilot-sku-row > span { flex-direction:column; align-items:flex-start; gap:4px; }
   .pilot-content { min-width:0; }
   .pilot-empty { min-height:360px; display:grid; place-items:center; padding:20px; border:1px dashed #344151; border-radius:10px; color:#8592a3; text-align:center; }
   .pilot-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:9px; margin-bottom:11px; }

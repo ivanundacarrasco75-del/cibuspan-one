@@ -1,5 +1,20 @@
 # Continuidad de CIBUSPAN ONE
 
+11/12/2026, **Filtro múltiple de SKU en Comercial interactivo**.
+Sobre main `4b9bc9f`, sin cambios locales previos versionados. DashboardPilotoPanel
+sustituye el SKU único por casillas: Todos con estado parcial, selección de varios,
+exclusión desde la vista completa y contador. Selección vacía muestra cero; nunca
+se interpreta como Todos. Ventas, devoluciones, indicadores, tendencia, tasa y
+ranking comparten la selección. Incluye en opciones SKU con devolución y sin
+venta del periodo. Cambiar clientes/restablecer conserva el comportamiento de
+volver a todos los SKU; al cambiar fechas descarta opciones que ya no existen
+sin ampliar la selección. Nombre y código se muestran en dos líneas.
+Sólo DashboardPilotoPanel.tsx y prueba verificar_filtro_skus_comercial.mjs;
+tres pruebas de interacción/cálculo aprobadas, con datos simulados: excluir B,
+sumar A+C, vacío, volver a Todos y devolución sin venta. Compilación oficial
+aprobada; publicación pendiente. Sin cambios de fuentes, fórmulas financieras, fechas de devolución,
+panel Costos y gastos por devengo ni base de datos.
+
 10/12/2026, **Auditoría de préstamos, maquinaria y depreciación, sólo lectura**.
 Sobre main `b6524ea` limpio/cotejado. Iván pide comprobar que los pagos de
 préstamos no se registren como gasto ni dupliquen el costo de maquinaria.
