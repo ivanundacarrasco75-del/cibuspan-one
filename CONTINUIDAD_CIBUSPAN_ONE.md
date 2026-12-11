@@ -8,7 +8,9 @@ Cambios limitados a GraficosRevisionOperativa.tsx, RevisionOperativa.css y
 esta guía. Chrome con datos simulados: seis y doce meses en una sola fila,
 orden correcto y centros alineados (menos de1px), escritorio y móvil390px
 sin desborde, cero errores JS/escrituras. Capturas inspeccionadas. npm run
-build correcto. Sin SQL. Pendiente publicar y cotejar los archivos públicos.
+build correcto. Sin SQL. Fuente `8b5baaf` publicada en main, despliegue Pages
+`0165d512`. Cotejo público SHA-256 correcto de los64 archivos comprobados;
+Supabase operativo, R2 y firma conservados. Sin pendientes de esta corrección.
 
 11/12/2026, **Cierre mensual estimado, historial y comparación con lo real**.
 Sobre main `4b9bc9f`, limpio/cotejado antes de editar. Antes de publicar se
