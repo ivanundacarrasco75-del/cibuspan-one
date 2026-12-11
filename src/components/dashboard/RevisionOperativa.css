@@ -79,7 +79,8 @@
   background: var(--cibuspan-turquesa-texto);
   transform: translate(-50%, -50%);
 }
-.revision-grafico-meses { grid-column: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; }
+.revision-grafico-meses { grid-column: 2; display: grid; text-align: center; }
+.revision-grafico-meses > span { white-space: nowrap; }
 
 .revision-operativa-columnas {
   display: grid;

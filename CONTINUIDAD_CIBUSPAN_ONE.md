@@ -1,5 +1,15 @@
 # Continuidad de CIBUSPAN ONE
 
+11/12/2026, **Eje mensual del gráfico de facturación**.
+Sobre main `acf674c`, limpio y cotejado con origin antes de editar. El eje
+tenía seis columnas fijas y partía enero–diciembre en dos filas. Ahora usa
+tantas columnas como puntos y conserva cada mes debajo de su punto.
+Cambios limitados a GraficosRevisionOperativa.tsx, RevisionOperativa.css y
+esta guía. Chrome con datos simulados: seis y doce meses en una sola fila,
+orden correcto y centros alineados (menos de1px), escritorio y móvil390px
+sin desborde, cero errores JS/escrituras. Capturas inspeccionadas. npm run
+build correcto. Sin SQL. Pendiente publicar y cotejar los archivos públicos.
+
 11/12/2026, **Cierre mensual estimado, historial y comparación con lo real**.
 Sobre main `4b9bc9f`, limpio/cotejado antes de editar. Antes de publicar se
 incorporó main `dc6b053`, conservando el filtro múltiple de SKU comercial.

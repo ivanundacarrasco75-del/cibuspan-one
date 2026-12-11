@@ -102,7 +102,7 @@ function Tendencia({ puntos, formato, titulo }: { puntos: PuntoRevision[]; forma
       <div className="revision-grafico-puntos" aria-hidden="true">
         {posiciones.map((punto, i) => punto && <span key={i} style={{ left: `${punto.x}%`, top: `${punto.y}%` }} title={formato(puntos[i].valor!)} />)}
       </div>
-      <div className="revision-grafico-meses" aria-hidden="true">
+      <div className="revision-grafico-meses" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${puntos.length}, minmax(0, 1fr))` }}>
         {puntos.map(({ etiqueta }, i) => <span key={i}>{etiqueta}</span>)}
       </div>
     </div>
