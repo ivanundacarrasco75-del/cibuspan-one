@@ -4,6 +4,7 @@ import DashboardPilotoPanel from "../components/dashboard/DashboardPilotoPanel"
 import DashboardRentabilidadPilotoPanel from "../components/dashboard/DashboardRentabilidadPilotoPanel"
 import DashboardCostosGastosPanel from "../components/dashboard/DashboardCostosGastosPanel"
 import RevisionOperativa, { type DevengoRevision } from "../components/dashboard/RevisionOperativa"
+import PrevisionEbitda from "../components/dashboard/PrevisionEbitda"
 import KpiKam from "./KpiKam"
 import { supabase } from "../lib/supabase"
 import {
@@ -1670,6 +1671,7 @@ export default function DashboardV2({
             verDevoluciones={() => abrirDetalleRevision("devoluciones")}
             verComercial={() => abrirDetalleRevision("comercial")}
           />
+          {revisionOperativa?.devengo != null && <PrevisionEbitda periodo={`${fechaHasta.slice(0, 7)}-01`} corteInicial={fechaHasta} />}
           <details className="dashboard-revision-filtros">
           <summary>Ver resumen de despachos, devoluciones y operación de hoy</summary>
           <DashboardEjecutivo

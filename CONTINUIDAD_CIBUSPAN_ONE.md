@@ -1,5 +1,63 @@
 # Continuidad de CIBUSPAN ONE
 
+11/12/2026, **Cierre mensual estimado, historial y comparación con lo real**.
+Sobre main `4b9bc9f`, limpio/cotejado antes de editar. Antes de publicar se
+incorporó main `dc6b053`, conservando el filtro múltiple de SKU comercial.
+Iván acuerda cargar datos
+los viernes y recibir cierres contables cuando estén listos. Solicita EBITDA
+estimado y analizar diferencias para mejorar las previsiones. Nuevo panel
+plegable en Dashboards > Revisión operativa > Cierre mensual estimado.
+Pronóstico separado del dato contable: hasta tres cierres previos, costos
+variables ponderados sobre ventas netas, fijos/otros ingresos promedio; costo
+de venta y semivariables se aproximan como variables. Ritmo de facturación
+por día de semana de ocho semanas anteriores; con menos de cuatro semanas
+se usa calendario. Devoluciones: tasa histórica con mínimo de importe conocido;
+documentos sin valor, base antigua/corta y corte temprano generan avisos.
+Ventas/retornos/costos/otros/fijos son reemplazables con supuestos registrados.
+Cambiar ventas o devoluciones recalcula los costos variables salvo reemplazo
+explícito. Fijos incluyen nómina de la base; no se suman pagos semanales,
+cuotas de préstamos, anticipos ni compras bancarias como gastos adicionales.
+Tres sensibilidades varían ±10% de ventas todavía no facturadas, no probabilidades.
+Guardar requiere revisión del corte/motivo y mes actual abierto con fuentes
+válidas. Corte/creación/responsable/modelo/base/automático/sugerido/final/ajustes
+quedan en fin_ebitda_previsiones; sin UPDATE/DELETE, sin reemplazar pronósticos
+anteriores. UUID idempotente, huella recalculada en servidor contra fuentes
+cambiadas; rechazos permiten recalcular y respuestas inciertas conservan UUID.
+Historial últimas100 con comparación al cierre confirmado y diferencias por
+ventas/devoluciones/otros/variables/fijos; impactos suman la variación EBITDA.
+Reabrir cierre suspende su comparación. No inventa predicciones del pasado:
+meses terminados sólo consulta retrospectiva, sin guardado como pronóstico.
+Calibración sugerida, optativa: errores del automático original (no del ajuste
+manual), hasta seis meses distintos de últimos12 con avance comparable,
+una muestra por mes, mínimo tres. Sólo snapshots guardados el mismo día del
+corte y antes del cierre real/fin de mes, del mismo modelo V1; excluye tardíos,
+reabiertos y datos futuros. Corrección acotada al20% de cada componente y sólo
+a ventas pendientes. MAE/sesgo visibles; medir mejora con nuevos cierres,
+sin prometer precisión automática ni recalcular históricos. El modelo se basa
+en supuestos de gestión editables, no sustituye contabilidad ni genera pagos.
+SQL exclusivo `202612110001` instalado por query y registrado tras éxito;
+refinamientos aislados de sus funciones nuevas verificados. No db push ni SQL
+antiguo ni modificación de vistas existentes. Lectura Reportes/Administración,
+guardar Administración; perfil activo, RPC protegidos, tabla con RLS y
+escritura directa revocada. No cambian resultados, facturas, nómina ni saldos.
+Comprobación real como iunda: base julio/agosto/septiembre2026, diciembre
+SIN_VENTAS y guardado bloqueado; historial0. Simulación noviembre23 cuadra
+con fórmula y prohíbe guardar retrospectivo. Ningún pronóstico ficticio real.
+Archivos: src/pages/DashboardV2.tsx (dos líneas),
+src/components/dashboard/PrevisionEbitda.tsx y previsionEbitda.css,
+src/utils/previsionEbitda.ts, src/repositories/previsionEbitdaRepository.ts,
+supabase/migrations/202612110001_ebitda_estimaciones.sql,
+pruebas/verificar_prevision_ebitda.mjs, verificar_ebitda_estimaciones_sql.mjs
+y esta guía.19 pruebas aprobadas (SQL PGlite, modelo y regresiones de
+facturación/EBITDA/neto); incluyen fuente por día semanal/calendario,
+devoluciones sin importe/sin duplicar cabecera, ajustes de volumen, permisos,
+inmutabilidad, UUID, huella, reapertura y calibración por meses independientes
+sin contar guardados tardíos. Chrome simulado: cálculo, ediciones que invalidan
+vista, escenarios, sugerencia, rubros, rechazo recuperable, respuesta incierta
+con mismo UUID y un solo registro, cierre preserva pronóstico, ausencia de
+ventas bloquea guardar, móvil390px sin desborde, cero errores JS.
+Build final correcto. Pendiente en este estado: publicación y cotejo público.
+
 11/12/2026, **Filtro múltiple de SKU en Comercial interactivo**.
 Sobre main `4b9bc9f`, sin cambios locales previos versionados. DashboardPilotoPanel
 sustituye el SKU único por casillas: Todos con estado parcial, selección de varios,
