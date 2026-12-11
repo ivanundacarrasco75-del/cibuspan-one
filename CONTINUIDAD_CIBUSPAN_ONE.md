@@ -56,7 +56,15 @@ sin contar guardados tardíos. Chrome simulado: cálculo, ediciones que invalida
 vista, escenarios, sugerencia, rubros, rechazo recuperable, respuesta incierta
 con mismo UUID y un solo registro, cierre preserva pronóstico, ausencia de
 ventas bloquea guardar, móvil390px sin desborde, cero errores JS.
-Build final correcto. Pendiente en este estado: publicación y cotejo público.
+Build integrado correcto y22 pruebas aprobadas al incluir las tres regresiones
+del filtro múltiple de SKU. Fuente `95f7024` publicada sobre main `dc6b053`,
+despliegue Pages `b062f092`. Cotejo público correcto por SHA-256 de64 archivos,
+incluido DashboardV2 con estimación/estilos nuevos, filtro SKU y los módulos
+vigentes de Finanzas, Compras, Inventario y UPLOAD. Supabase operativo, R2 y
+firma conservados. API reconoce la función nueva y devuelve401/42501 a anónimo,
+sin exponer cifras. Sin pendientes de SQL/publicación. Sigue pendiente cargar
+la facturación del mes para generar y guardar el primer pronóstico real;
+el historial empieza vacío y no se fabricaron muestras de aprendizaje.
 
 11/12/2026, **Filtro múltiple de SKU en Comercial interactivo**.
 Sobre main `4b9bc9f`, sin cambios locales previos versionados. DashboardPilotoPanel
