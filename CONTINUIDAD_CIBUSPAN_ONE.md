@@ -12,7 +12,11 @@ sin ampliar la selección. Nombre y código se muestran en dos líneas.
 Sólo DashboardPilotoPanel.tsx y prueba verificar_filtro_skus_comercial.mjs;
 tres pruebas de interacción/cálculo aprobadas, con datos simulados: excluir B,
 sumar A+C, vacío, volver a Todos y devolución sin venta. Compilación oficial
-aprobada; publicación pendiente. Sin cambios de fuentes, fórmulas financieras, fechas de devolución,
+aprobada. Publicado desde `15a38ac`, despliegue `d158521b-60b1-45af-b6fb-15317c31b16b`,
+`https://d158521b.cibuspan-one.pages.dev`. Dominio principal verificado por SHA-256
+del bundle principal, DashboardV2, FlujoCaja, ProyeccionCaja y Upload contra dist.
+Sin recorrido autenticado de interfaz; interacción comprobada en prueba local.
+Sin cambios de fuentes, fórmulas financieras, fechas de devolución,
 panel Costos y gastos por devengo ni base de datos.
 
 10/12/2026, **Auditoría de préstamos, maquinaria y depreciación, sólo lectura**.
