@@ -33,7 +33,12 @@ src/repositories/iessRepository.ts y finanzasComprasRepository.ts,
 src/pages/FinanzasPagosCompras.tsx, src/utils/correspondenciasBanco.ts,
 supabase/migrations/202612140001_pagos_iess.sql,
 pruebas/verificar_pagos_iess_sql.mjs y esta guía.
-Pendiente publicar y cotejar archivos públicos.
+Fuente `d2c417f` publicada en main, despliegue Pages `5f4d0db0`.
+Cotejo SHA-256 público correcto de64 archivos, incluido RolesPago con IESS,
+Cuentas y los módulos vigentes. Supabase operativo, R2 y firma conservados.
+Lectura real autenticada como iunda:884 cuentas, cero planillas IESS en
+noviembre/diciembre, ejecución anónima y escritura directa denegadas.
+Sin pendientes de SQL/publicación de esta tarjeta.
 
 11/12/2026, **Eje mensual del gráfico de facturación**.
 Sobre main `acf674c`, limpio y cotejado con origin antes de editar. El eje
