@@ -17,9 +17,10 @@ import CorregirMontoNomina from "../components/CorregirMontoNomina"
 import HistorialCuentasCompras from "../components/HistorialCuentasCompras"
 import type { ResultadoCargaNomina } from "../repositories/nominaRepository"
 import { etiquetaAgrupacion } from "../utils/dashboardPeriodos"
+import { semanaEmisionCobro } from "../utils/plazosCobros"
 import { useColumnasAjustables } from "../hooks/useColumnasAjustables"
 
-const tipos: Record<TipoCuentaCompra, string> = { SRI: "Factura SRI", NOTA_VENTA: "Nota de venta", NO_DEDUCIBLE: "Gasto no deducible", NOMINA: "Pago nómina", ANTICIPO: "Anticipo", PRESTAMO: "Cuota de préstamo", IMPUESTO: "Impuesto" }
+const tipos: Record<TipoCuentaCompra, string> = { SRI: "Factura SRI", NOTA_VENTA: "Nota de venta", NO_DEDUCIBLE: "Gasto no deducible", NOMINA: "Pago nómina", ANTICIPO: "Anticipo", PRESTAMO: "Cuota de préstamo", IMPUESTO: "Impuesto", IESS: "Pago IESS" }
 const moneda = new Intl.NumberFormat("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const importe = (valor: number | string | null) => valor === null ? "—" : moneda.format(Number(valor))
 const centavos = (valor: number | string | null) => Math.round(Number(valor) * 100)
@@ -130,7 +131,7 @@ function TablaCompras({ filas, titulo, modo, acciones, alDesplazar }: {
                 disabled={acciones.ocupado || (!elegida && (vinculoPendiente || cuenta.saldo === null || cuenta.saldo <= 0 || Boolean(cuenta.semana_activa)))}
                 onChange={evento => acciones.seleccionar?.(cuenta, evento.target.checked)} /></td>}
               <td>{cuenta.fecha_documento || "—"}</td>
-              {modo === "cuentas" && <><td>{cuenta.fecha_documento ? etiquetaAgrupacion(cuenta.fecha_documento, "SEMANA") : "—"}</td><td>{["SRI", "NOTA_VENTA", "NO_DEDUCIBLE", "ANTICIPO"].includes(cuenta.tipo) && !historica(cuenta) ? <SemanaPagoDocumento documento={cuenta.id} inicial={cuenta.semana_pago} nombre={nombre} disabled={acciones.ocupado} alGuardar={() => acciones.actualizarSemana?.(cuenta.id)} /> : cuenta.semana_pago ?? "—"}</td></>}
+              {modo === "cuentas" && <><td>{cuenta.fecha_documento ? etiquetaAgrupacion(cuenta.fecha_documento, "SEMANA") : "—"}</td><td>{["SRI", "NOTA_VENTA", "NO_DEDUCIBLE", "ANTICIPO"].includes(cuenta.tipo) && !historica(cuenta) ? <SemanaPagoDocumento documento={cuenta.id} inicial={cuenta.semana_pago} nombre={nombre} disabled={acciones.ocupado} alGuardar={() => acciones.actualizarSemana?.(cuenta.id)} /> : cuenta.tipo === "IESS" ? semanaEmisionCobro(cuenta.semana_pago ?? "")?.etiqueta ?? "—" : cuenta.semana_pago ?? "—"}</td></>}
               <td>{tipos[cuenta.tipo]}</td>
               <td>{cuenta.numero_documento || "—"}</td><td title={cuenta.proveedor ?? undefined}>{cuenta.proveedor || "—"}</td>
               <td title={cuenta.concepto ?? undefined}>{cuenta.concepto || "—"}</td>

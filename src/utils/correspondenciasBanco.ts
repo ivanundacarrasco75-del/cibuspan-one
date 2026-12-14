@@ -11,7 +11,7 @@ export function categoriaOrigen(c?: CorrespondenciaBanco): string {
   const categorias = new Set(c.fuentes.map(f => {
     if (f.origen === "COBRO") return Number(f.aplicado) > 0 && Number(f.disponible) === 0 ? "CLIENTES" : "PENDIENTE"
     const tipo = tipoPagoReporte({ tipo: f.tipo, numero_documento: f.numero_documento, concepto: f.concepto })
-    if (tipo === "Nómina") return "NOMINA"
+    if (tipo === "Nómina" || tipo === "IESS") return "NOMINA"
     if (tipo === "IMPUESTO") return "IMPUESTOS"
     if (tipo === "PRESTAMO") return "PRESTAMOS"
     if (["SRI", "NOTA_VENTA", "ANTICIPO"].includes(tipo)) return "PROVEEDORES"

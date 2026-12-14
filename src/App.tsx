@@ -597,7 +597,7 @@ function App() {
 
       case "Pagos y Finanzas · Roles de pago":
       case "Roles de pago":
-        return <RolesPago alCargarPagos={resultado => { setCargaNomina(resultado); setPantalla(PANTALLA_CUENTAS_POR_PAGAR) }} vista={vistaRolesPago} setVista={setVistaRolesPago} />
+        return <RolesPago alCargarPagos={resultado => { setCargaNomina(resultado); setPantalla(PANTALLA_CUENTAS_POR_PAGAR) }} alVerCuentas={() => { setCargaNomina(undefined); setPantalla(PANTALLA_CUENTAS_POR_PAGAR) }} vista={vistaRolesPago} setVista={setVistaRolesPago} />
 
       case "Costos indirectos":
         return <CostosIndirectos />

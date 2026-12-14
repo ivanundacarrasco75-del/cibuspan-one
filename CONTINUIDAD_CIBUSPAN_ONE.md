@@ -1,5 +1,40 @@
 # Continuidad de CIBUSPAN ONE
 
+14/12/2026, **Roles de pago: tarjeta PAGOS IESS**.
+Sobre main `e958645`, limpio y cotejado con origin antes de editar. Nueva
+tarjeta dentro de Roles de pago con registro manual por mes del aporte,
+fecha del documento, número de planilla, concepto libre, importe total,
+semana ISO por número y observaciones. Permite los cuatro/cinco pagos del
+mes (sin limitar el número de conceptos); formulario y tabla compactos como
+Gastos no deducibles, columnas ajustables, totales, abonado y saldo.
+Guardar crea la obligación en Cuentas por pagar con tipo Pago IESS; allí se
+selecciona el importe para Pagos semanales. No ejecuta desembolsos al cargar
+ni añade costos al resultado contable o al EBITDA. El reporte existente
+incluye los pagos efectivos con tipo IESS; correspondencias de banco los
+clasifica como nómina. Se puede editar antes de pagos/programación, con
+revisión de concurrencia y bitácora de responsable, motivo y antes/después.
+Planilla única por mes, UUID idempotente y formulario congelado ante respuesta
+incierta para reintentar sin duplicar. Nuevas tabla/RPC con RLS: registrar
+requiere Roles de pago; consultar también Cuentas/Pagos semanales; perfil
+activo. Sin escritura directa ni ejecución anónima. No se cargaron planillas
+ficticias en producción. La tarjeta empieza vacía para ingreso manual.
+SQL exclusivo `202612140001` instalado por query transaccional y registrado
+como aplicado tras éxito; historial remoto revisado, sin db push ni tocar
+migraciones antiguas. Comparación antes/después:884 cuentas preservadas con
+todos sus campos y8 vistas de Compras/resultados idénticas. Se conserva el
+OID/esquema de Cuentas mediante copia de su definición vigente y unión IESS.
+34 pruebas SQL PGlite aprobadas (incluye regresiones de SRI, retenciones,
+anticipos, nómina, préstamos, impuestos y reportes). Chrome simulado con
+usuario autorizado no administrador: cinco registros, edición, semana ISO,
+reintento tras503 con mismo UUID, filtro IESS, selección parcial, anchos y
+móvil390px sin desborde/errores JS; capturas inspeccionadas. Build correcto.
+Archivos: src/pages/PagosIess.tsx y RolesPago.tsx, src/App.tsx,
+src/repositories/iessRepository.ts y finanzasComprasRepository.ts,
+src/pages/FinanzasPagosCompras.tsx, src/utils/correspondenciasBanco.ts,
+supabase/migrations/202612140001_pagos_iess.sql,
+pruebas/verificar_pagos_iess_sql.mjs y esta guía.
+Pendiente publicar y cotejar archivos públicos.
+
 11/12/2026, **Eje mensual del gráfico de facturación**.
 Sobre main `acf674c`, limpio y cotejado con origin antes de editar. El eje
 tenía seis columnas fijas y partía enero–diciembre en dos filas. Ahora usa

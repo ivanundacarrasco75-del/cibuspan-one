@@ -27,13 +27,15 @@ import {
 import { MenuTarjetas, type Tarjeta } from "./ComprasResumen"
 import PersonalNomina from "./PersonalNomina"
 import PagosNomina from "./PagosNomina"
+import PagosIess from "./PagosIess"
 
-export type VistaRolesPago = "MENU" | "IMPORTAR" | "RESUMEN" | "EMPLEADOS" | "PAGOS"
+export type VistaRolesPago = "MENU" | "IMPORTAR" | "RESUMEN" | "EMPLEADOS" | "PAGOS" | "IESS"
 const tarjetas: Tarjeta[] = [
   { nombre: "Cargar PDF", ruta: "IMPORTAR", descripcion: "Importa el reporte mensual de rubros.", icono: "M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7" },
   { nombre: "Resumen mensual", ruta: "RESUMEN", descripcion: "Consulta el costo laboral y las cargas mensuales.", icono: "M4 4v16h16M8 16v-4m4 4V8m4 8V5" },
   { nombre: "Empleados y áreas", ruta: "EMPLEADOS", descripcion: "Gestiona empleados, prestadores externos y su estado.", icono: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8m11 12v6m-3-3h6" },
   { nombre: "Pagos nómina", ruta: "PAGOS", descripcion: "Prepara las obligaciones y cárgalas a Cuentas por pagar.", icono: "M5 4h14v16H5zM8 2v4m8-4v4M5 9h14m-9 5 2 2 4-4" },
+  { nombre: "PAGOS IESS", ruta: "IESS", descripcion: "Registra las obligaciones mensuales del IESS y consulta sus saldos.", icono: "M5 4h14v16H5zM8 2v4m8-4v4M5 9h14m-7 4v6m-3-3h6" },
 ]
 
 function moneda(valor: number | null | undefined) {
@@ -58,8 +60,9 @@ function mesPeriodo(periodo: string) {
   }).format(new Date(Date.UTC(anio, mes - 1, 1)))
 }
 
-export default function RolesPago({ alCargarPagos, vista, setVista }: {
+export default function RolesPago({ alCargarPagos, alVerCuentas, vista, setVista }: {
   alCargarPagos: (resultado: ResultadoCargaNomina) => void
+  alVerCuentas: () => void
   vista: VistaRolesPago
   setVista: (vista: VistaRolesPago) => void
 }) {
@@ -198,6 +201,8 @@ export default function RolesPago({ alCargarPagos, vista, setVista }: {
   const importacionSeleccionada = importaciones.find((item) => item.periodo === periodoResumen)
   const areasPeriodo = resumenMensual.filter((item) => item.periodo === periodoResumen)
   const maximoArea = Math.max(1, ...areasPeriodo.map((item) => Number(item.costo_empresa)))
+
+  if (vista === "IESS") return <PagosIess alVerCuentas={alVerCuentas} />
 
   return (
     <main className={vista === "MENU" ? "nom-menu" : "nom-page"}>
