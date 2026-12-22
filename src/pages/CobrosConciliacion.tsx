@@ -4,9 +4,10 @@ import DocumentosPagoClientes from "./DocumentosPagoClientes"
 import ImportarDepositosBancarios from "../components/ImportarDepositosBancarios"
 import ComparacionRosado from "../components/ComparacionRosado"
 import { fechaPagoRosado } from "../utils/comparacionRosado"
+import { numeroNotaCredito, repartirNotaCredito } from "../utils/notasCreditoCobros"
 import { facturaSinIvaCobro, netoPendienteCobro, sugerirRetencionCobro, type PorcentajeRetencionCobro } from "../utils/retencionesCobros"
 import { depositoEnSemanasCobro, plazoClienteCobro, previsionCobro, rangoMesCobros, semanaEmisionCobro, ventanasCobros } from "../utils/plazosCobros"
-import { anularCobro, conciliarCobro, confirmarFacturaCobro, consultarDepositosCobro, consultarFacturasCobro, crearDepositoCobro, historialCobro,
+import { anularCobro, anularNotaCobro, conciliarCobro, confirmarFacturaCobro, consultarDepositosCobro, consultarFacturasCobro, crearDepositoCobro, historialCobro,
   type AplicacionCobro, type ConciliacionCobro, type DepositoCobro, type FacturaCobro, type NuevoDeposito } from "../repositories/cobrosRepository"
 import "./comprasSriTabla.css"
 import "./finanzasPagosCompras.css"
@@ -65,10 +66,12 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
   const [editar, setEditar] = useState<FacturaCobro | null>(null), [historia, setHistoria] = useState<{ comprobante: string; factura: FacturaCobro; filas: AplicacionCobro[] } | null>(null)
   const [retenciones, setRetenciones] = useState<Record<string, { base: string; valor: string; porcentaje?: PorcentajeRetencionCobro }>>({})
   const [deposito, setDeposito] = useState(""), [seleccion, setSeleccion] = useState<Record<string, Reparto>>({}), [motivo, setMotivo] = useState("Cobro conciliado para control de caja")
-  const [pendiente, setPendiente] = useState<ConciliacionCobro | null>(null), [ocupado, setOcupado] = useState(false), [anular, setAnular] = useState<{ aplicacion: string | null; deposito: string | null } | null>(null)
+  const [usarNota, setUsarNota] = useState(false), [nota, setNota] = useState({ numero: "", fecha: "", monto: "" })
+  const [repartoNota, setRepartoNota] = useState<Record<string, string>>({})
+  const [pendiente, setPendiente] = useState<ConciliacionCobro | null>(null), [ocupado, setOcupado] = useState(false), [anular, setAnular] = useState<{ aplicacion: string | null; deposito: string | null; nota?: string } | null>(null)
   const [motivoAnular, setMotivoAnular] = useState(""), bloqueo = useRef(false)
   useEffect(() => {
-    let vigente = true; setCargando(true); setError(""); setSeleccion({}); setHistoria(null); setEditar(null)
+    let vigente = true; setCargando(true); setError(""); setSeleccion({}); setHistoria(null); setEditar(null); setUsarNota(false); setRepartoNota({})
     void Promise.all([consultarFacturasCobro(filtro.desde, filtro.hasta, filtro.buscar), consultarDepositosCobro()]).then(([f, d]) => { if (vigente) { setFacturas(f); setDepositos(d) } })
       .catch(e => { if (vigente) { setFacturas([]); setDepositos([]); setError(errorTexto(e)) } }).finally(() => { if (vigente) setCargando(false) })
     return () => { vigente = false }
@@ -86,7 +89,13 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
   const depositoFuera = !!dep && soloSemanas && !depositoEnSemanasCobro(dep.fecha, ventanas)
   const disponiblesFuera = depositosOrdenados.filter(d => !d.anulado && Number(d.disponible) > 0 && !depositoEnSemanasCobro(d.fecha, ventanas)).length
   const elegidas = facturas.filter(f => seleccion[f.comprobante])
-  const totalEfectivo = elegidas.reduce((s, f) => s + centavos(seleccion[f.comprobante].efectivo), 0)
+  const sugeridoNota = usarNota ? repartirNotaCredito(elegidas.map(f => ({ comprobante: f.comprobante, capacidad: centavos(netoPendienteCobro(f, seleccion[f.comprobante].retencion) ?? 0) })), centavos(nota.monto)) : {}
+  const ajusteNota = (f: FacturaCobro) => usarNota ? repartoNota[f.comprobante] ?? sugeridoNota[f.comprobante] ?? "0.00" : "0.00"
+  const efectivoNota = (f: FacturaCobro) => centavos(seleccion[f.comprobante].efectivo) - centavos(ajusteNota(f))
+  const totalNota = elegidas.reduce((s, f) => s + centavos(ajusteNota(f)), 0)
+  const totalEfectivo = elegidas.reduce((s, f) => s + efectivoNota(f), 0)
+  const notaValida = !usarNota || (!!numeroNotaCredito(nota.numero) && !!nota.fecha && /^\d+(\.\d{1,2})?$/.test(nota.monto) && centavos(nota.monto) > 0 && totalNota === centavos(nota.monto)
+    && elegidas.every(f => /^\d+(\.\d{1,2})?$/.test(ajusteNota(f)) && centavos(ajusteNota(f)) >= 0 && efectivoNota(f) >= 0))
   const bloqueado = cargando || ocupado || pendiente !== null
   function aplicarFiltro(inicio: string, fin: string) {
     setFiltro({ desde: inicio, hasta: fin, buscar }); setSoloSemanas(!deposito)
@@ -101,6 +110,7 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
   const retencionActual = (f: FacturaCobro) => retenciones[f.comprobante]?.base === baseRetencion(f) ? retenciones[f.comprobante].valor : sugerirRetencionCobro(facturaSinIvaCobro(f))?.importe ?? ""
   const porcentajeActual = (f: FacturaCobro) => retenciones[f.comprobante]?.base === baseRetencion(f) ? retenciones[f.comprobante].porcentaje : sugerirRetencionCobro(facturaSinIvaCobro(f))?.porcentaje
   function cambiarRetencion(f: FacturaCobro, valor: string, porcentaje?: PorcentajeRetencionCobro) {
+    setRepartoNota({})
     setRetenciones(actual => ({ ...actual, [f.comprobante]: { base: baseRetencion(f), valor, porcentaje } }))
     setSeleccion(actual => {
       const r = actual[f.comprobante]
@@ -119,7 +129,7 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
   const alternativas = seleccionCompleta ? ([1.75,2] as const).flatMap(porcentaje => {
     const propuestas = elegidas.map(f => sugerirRetencionCobro(f, porcentaje))
     if (propuestas.some(p => p?.importe == null)) return []
-    const neto = elegidas.reduce((s,f,i) => s + centavos(f.saldo ?? 0) - centavos(propuestas[i]!.importe!), 0)
+    const neto = elegidas.reduce((s,f,i) => s + centavos(f.saldo ?? 0) - centavos(propuestas[i]!.importe!), 0) - totalNota
     if (neto === totalEfectivo || neto <= 0) return []
     return depositosVisibles.filter(d => !d.anulado && centavos(d.disponible) === neto).map(d => ({ porcentaje, neto, deposito:d }))
   }) : []
@@ -130,6 +140,7 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
   }
   async function elegirFactura(f: FacturaCobro, elegir: boolean) {
     if (bloqueo.current) return
+    setRepartoNota({})
     if (!elegir) { setSeleccion(actual => { const nuevo = { ...actual }; delete nuevo[f.comprobante]; return nuevo }); return }
     const retencion = retencionActual(f)
     if (!Number.isFinite(Number(retencion)) || centavos(retencion) < 0 || centavos(retencion) > centavos(facturaSinIvaCobro(f).saldo ?? 0)) { setError("Revisa la retención: no puede superar el saldo ni ser negativa."); return }
@@ -155,18 +166,21 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
       setError("Ese depósito es anterior al pago esperado de una factura seleccionada. Revisa la emisión más 21 días y escoge las facturas que correspondan."); return
     }
     if (!pendiente && depositoFuera) { setError("El depósito seleccionado queda fuera de las semanas previstas. Desmarca el filtro semanal para usarlo expresamente."); return }
+    if (!pendiente && !notaValida) { setError("Completa número, fecha e importe de la nota y verifica que la distribución sume exactamente su valor."); return }
     if (!pendiente && elegidas.some(f => netoPendienteCobro(f, seleccion[f.comprobante].retencion) === null)) { setError("Revisa la retención de las facturas seleccionadas en Detalle."); return }
     if (!pendiente && (!elegidas.length || totalEfectivo > centavos(dep?.disponible ?? 0))) { setError("Selecciona facturas y revisa el disponible del depósito."); return }
-    const solicitud = pendiente ?? { id: crypto.randomUUID(), deposito: deposito || null, motivo, filas: elegidas.map(f => ({ comprobante: f.comprobante, revision: f.revision, huella: f.huella, saldo: Number(f.saldo), efectivo: seleccion[f.comprobante].efectivo || "0", retencion: seleccion[f.comprobante].retencion || "0", referencia_retencion: "", fecha_retencion: null })) }
-    if (!pendiente && solicitud.filas.some(f => centavos(f.efectivo) + centavos(f.retencion) <= 0 || centavos(f.efectivo) + centavos(f.retencion) > centavos(f.saldo))) { setError("El cobro más la retención debe ser mayor que cero y no superar el saldo de cada factura."); return }
+    const solicitud: ConciliacionCobro = pendiente ?? { id: crypto.randomUUID(), deposito: totalEfectivo > 0 ? deposito || null : null, motivo,
+      ...(usarNota ? { nota: { ...nota, numero: numeroNotaCredito(nota.numero)! } } : {}),
+      filas: elegidas.map(f => ({ comprobante: f.comprobante, revision: f.revision, huella: f.huella, saldo: Number(f.saldo), efectivo: (efectivoNota(f) / 100).toFixed(2), retencion: seleccion[f.comprobante].retencion || "0", ...(usarNota ? { ajuste: ajusteNota(f) } : {}), referencia_retencion: "", fecha_retencion: null })) }
+    if (!pendiente && solicitud.filas.some(f => !Number.isFinite(Number(f.efectivo)) || centavos(f.efectivo) < 0 || centavos(f.efectivo) + centavos(f.retencion) + centavos(f.ajuste ?? "0") <= 0 || centavos(f.efectivo) + centavos(f.retencion) + centavos(f.ajuste ?? "0") > centavos(f.saldo))) { setError("El cobro más retención y nota de crédito debe ser mayor que cero y no superar el saldo de cada factura."); return }
     bloqueo.current = true; setOcupado(true); setPendiente(solicitud); setEditar(null); setAnular(null); setHistoria(null); setError("")
-    try { await conciliarCobro(solicitud); setPendiente(null); setAviso("Conciliación registrada para control de caja. Se aplicaron el dinero recibido y la retención descontada."); actualizar() }
+    try { await conciliarCobro(solicitud); setPendiente(null); setAviso(solicitud.nota ? "Conciliación registrada con nota de crédito. Se aplicaron el depósito, las retenciones y la rebaja distribuida a las facturas." : "Conciliación registrada para control de caja. Se aplicaron el dinero recibido y la retención descontada."); actualizar() }
     catch (fallo) { if (fallo && typeof fallo === "object" && "rechazado" in fallo && fallo.rechazado) setPendiente(null); setError(errorTexto(fallo)) }
     finally { bloqueo.current = false; setOcupado(false) }
   }
   async function confirmarAnulacion(e: FormEvent) {
     e.preventDefault(); if (!anular || bloqueo.current || pendiente) return; bloqueo.current = true; setOcupado(true); setError("")
-    try { await anularCobro(anular.aplicacion, anular.deposito, motivoAnular); setAnular(null); setMotivoAnular(""); setAviso("Movimiento anulado con registro del responsable y motivo."); actualizar() }
+    try { if (anular.nota) await anularNotaCobro(anular.nota, motivoAnular); else await anularCobro(anular.aplicacion, anular.deposito, motivoAnular); setAnular(null); setMotivoAnular(""); setAviso("Movimiento anulado con registro del responsable y motivo."); actualizar() }
     catch (fallo) { setError(errorTexto(fallo)) } finally { bloqueo.current = false; setOcupado(false) }
   }
   if (tab === "Documentos de pago" && puedeConciliar) return <DocumentosPagoClientes documentoInicial={documentoInicial} alVolver={() => { setDocumentoInicial(undefined); setTab("Conciliar"); actualizar() }} />
@@ -224,6 +238,16 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
     {tab === "Conciliar" && puedeConciliar && <form className="cxc-panel" onSubmit={confirmar}><h2>Facturas del pago</h2>
       <p className="cxc-comparacion" role="status">{elegidas.length} facturas seleccionadas · Importe a buscar en el banco: <strong>USD {dinero(totalEfectivo / 100)}</strong></p>
       {!!elegidas.length && <div className="fin-pagos-filtros" aria-label="Retención de facturas seleccionadas"><span>Aplicar a las seleccionadas:</span>{([1.75,2] as const).map(p => <button key={p} type="button" disabled={bloqueado} onClick={() => aplicarPorcentaje(elegidas,p)}>{p.toLocaleString("es-EC")} %</button>)}<span>Para porcentajes distintos, abre Detalle en cada factura.</span></div>}
+      {!!elegidas.length && <fieldset disabled={bloqueado} className="cxc-nota-credito">
+        <label><input type="checkbox" checked={usarNota} onChange={e => { setUsarNota(e.target.checked); setRepartoNota({}) }} /> Aplicar nota de crédito</label>
+        {usarNota && <><div className="fin-pagos-filtros">
+          <label>N.º nota de crédito <input aria-label="Número de nota de crédito" required maxLength={30} placeholder="002-001-000005507" value={nota.numero} onChange={e => setNota(n => ({ ...n, numero: e.target.value }))} /></label>
+          <label>Fecha de nota <input aria-label="Fecha de nota de crédito" type="date" required value={nota.fecha} max={dep?.fecha} onChange={e => setNota(n => ({ ...n, fecha: e.target.value }))} /></label>
+          <label>Importe de nota USD <input aria-label="Importe de nota de crédito" type="number" required min="0.01" max="999999999.99" step="0.01" value={nota.monto} onChange={e => { setNota(n => ({ ...n, monto: e.target.value })); setRepartoNota({}) }} /></label>
+        </div><p>Se propone distribuir la rebaja proporcionalmente entre las facturas seleccionadas de un solo cliente. Revisa o cambia el reparto en la tabla inferior. Las retenciones se conservan por separado.</p>
+          <p>Nota distribuida: USD {dinero(totalNota / 100)} · Depósito a buscar: <strong>USD {dinero(totalEfectivo / 100)}</strong></p>
+        </>}
+      </fieldset>}
       {alternativas.length > 0 && <section aria-label="Alternativas de retención"><h3>Otros importes que coinciden al usar 1,75 % o 2 %</h3><p>Son propuestas de importe. Verifica cliente y referencia antes de usar una alternativa; después podrás revisar el desglose y confirmar.</p>
         <div className="compras-sri-contenedor cxc-scroll cxc-compacta"><TablaCobros modo="alternativas-retencion" titulo="Depósitos con retención alternativa" columnas={["Retención propuesta","Neto a recibir","Depósito / fecha","Depositante","Acciones"]}><tbody>{alternativas.map(a => <tr key={a.deposito.id+":"+a.porcentaje}><td>{a.porcentaje.toLocaleString("es-EC")} % en todas las seleccionadas</td><td>{dinero(a.neto/100)}</td><td>{a.deposito.referencia} · {a.deposito.fecha}</td><td>{a.deposito.ordenante || "Sin identificar"}</td><td><button type="button" disabled={bloqueado} onClick={() => { aplicarPorcentaje(elegidas,a.porcentaje);setDeposito(a.deposito.id) }}>Usar {a.porcentaje.toLocaleString("es-EC")} % y depósito</button></td></tr>)}</tbody></TablaCobros></div>
       </section>}
@@ -232,13 +256,14 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
           {depositosVisibles.filter(d => !d.anulado && totalEfectivo > 0 && centavos(d.disponible) === totalEfectivo).map(d => <tr key={d.id}><td>{d.fecha}</td><td>{d.referencia}</td><td>{d.banco}</td><td>{dinero(d.disponible)}</td><td><button type="button" disabled={bloqueado} onClick={() => { setDeposito(d.id); setError("") }}>{deposito === d.id ? "Depósito elegido" : "Usar depósito"}</button></td></tr>)}
           {!depositosVisibles.some(d => !d.anulado && totalEfectivo > 0 && centavos(d.disponible) === totalEfectivo) && <tr><td colSpan={5}>No hay coincidencias exactas. Puedes marcar más facturas del pago, corregir el importe o elegir otro depósito en el selector.</td></tr>}
         </tbody></TablaCobros></div></section>}
-      <fieldset disabled={bloqueado}><div className="compras-sri-contenedor cxc-compacta"><TablaCobros modo="distribucion-neta" titulo="Distribución del depósito" columnas={["Factura", "Cliente", "Neto por cobrar", "Pago a aplicar", "Acciones"]}>
+      <fieldset disabled={bloqueado}><div className="compras-sri-contenedor cxc-compacta"><TablaCobros modo={usarNota ? "distribucion-nota" : "distribucion-neta"} titulo="Distribución del depósito" columnas={["Factura", "Cliente", "Neto por cobrar", ...(usarNota ? ["Nota de crédito"] : []), "Pago a aplicar", "Acciones"]}>
         <tbody>{elegidas.map(f => { const r = seleccion[f.comprobante]; return <tr key={f.comprobante} className={f.verificada && f.saldo !== null && centavos(f.saldo) === 0 ? "cxc-conciliada" : undefined}><td>{f.comprobante}</td><td>{f.cliente}</td><td>{dinero(netoPendienteCobro(f, r.retencion))}</td>
-          <td><input aria-label={`Cobro ${f.comprobante}`} type="number" min="0" step="0.01" max={netoPendienteCobro(f, r.retencion) ?? 0} value={r.efectivo} onChange={e => cambiar(f.comprobante, "efectivo", e.target.value)} /></td>
-          <td><button type="button" onClick={() => void detalle(f)}>Detalle</button></td></tr> })}{!elegidas.length && <tr><td colSpan={5}>Marca las facturas que corresponden al pago.</td></tr>}</tbody></TablaCobros></div>
+          {usarNota && <td><input aria-label={`Nota de crédito de ${f.comprobante}`} type="number" min="0" step="0.01" max={netoPendienteCobro(f, r.retencion) ?? 0} value={ajusteNota(f)} onChange={e => setRepartoNota(actual => ({ ...actual, [f.comprobante]: e.target.value }))} /></td>}
+          <td><input aria-label={`Cobro ${f.comprobante}`} type="number" min="0" step="0.01" max={(netoPendienteCobro(f, r.retencion) ?? 0) - centavos(ajusteNota(f)) / 100} value={usarNota ? (efectivoNota(f) / 100).toFixed(2) : r.efectivo} onChange={e => cambiar(f.comprobante, "efectivo", usarNota ? ((centavos(e.target.value) + centavos(ajusteNota(f))) / 100).toFixed(2) : e.target.value)} /></td>
+          <td><button type="button" onClick={() => void detalle(f)}>Detalle</button></td></tr> })}{!elegidas.length && <tr><td colSpan={usarNota ? 6 : 5}>Marca las facturas que corresponden al pago.</td></tr>}</tbody></TablaCobros></div>
         <p>Pago a aplicar: USD {dinero(totalEfectivo / 100)} · Depósito por identificar: USD {dinero((centavos(dep?.disponible ?? 0) - totalEfectivo) / 100)}</p>
         <label>Motivo / verificación <input required minLength={5} maxLength={500} value={motivo} onChange={e => setMotivo(e.target.value)} /></label></fieldset>
-      <button disabled={ocupado || cargando || (!pendiente && !elegidas.length)}>{pendiente ? "Reintentar conciliación" : "Confirmar conciliación"}</button></form>}
+      <button disabled={ocupado || cargando || (!pendiente && (!elegidas.length || !notaValida))}>{pendiente ? "Reintentar conciliación" : "Confirmar conciliación"}</button></form>}
     {historia && <VentanaCobros titulo={`Detalle de cobros · ${historia.comprobante}`} cerrar={() => setHistoria(null)}><section className="cxc-panel">
       <p>{historia.factura.cliente}</p>
       <dl className="cxc-desglose"><dt>Venta sin impuestos</dt><dd>{dinero(historia.factura.subtotal_importado)}</dd><dt>Total de factura</dt><dd>{dinero(facturaSinIvaCobro(historia.factura).total)}</dd><dt>Cobrado</dt><dd>{dinero(historia.factura.cobrado)}</dd><dt>Retención registrada</dt><dd>{dinero(historia.factura.retenido)}</dd><dt>Descuentos del cliente</dt><dd>{dinero(historia.factura.ajustado ?? 0)}</dd><dt>Saldo contable</dt><dd>{dinero(facturaSinIvaCobro(historia.factura).saldo)}</dd></dl>
@@ -249,7 +274,7 @@ export default function CobrosConciliacion({ puedeEditar, puedeConciliar, tabIni
       <p>Neto por cobrar: <strong>USD {dinero(netoPendienteCobro(historia.factura, retencionActual(historia.factura)))}</strong></p>
       {puedeEditar && <button type="button" disabled={bloqueado || !historia.factura.fuente_valida} onClick={() => { setEditar(historia.factura); setHistoria(null) }}>{historia.factura.verificada ? "Editar total" : "Verificar total"}</button>}
       <h3>Movimientos registrados</h3><div className="compras-sri-contenedor"><TablaCobros modo="detalle" titulo="Detalle de cobros" columnas={["Registro", "Responsable", "Depósito / fecha", "Cobro", "Retención", "Descuentos", "Soporte contable", "Estado", "Acciones"]}><tbody>
-      {historia.filas.map(a => <tr key={a.id}><td>{new Date(a.creado_en).toLocaleString("es-EC", { timeZone: "America/Guayaquil" })}</td><td>{a.responsable}</td><td>{a.banco} {a.referencia_deposito ?? "—"} · {a.fecha_deposito ?? "—"}</td><td>{dinero(a.efectivo)}</td><td>{dinero(a.retencion)}</td><td>{dinero(a.ajuste ?? 0)}</td><td>{a.referencia_retencion ? `${a.referencia_retencion} · ${a.fecha_retencion ?? "—"}` : Number(a.retencion) > 0 ? "Gestionado por Contabilidad" : "—"}</td><td>{a.anulada ? "Anulado" : "Aplicado"}</td><td>{puedeConciliar && (a.documento_pago ? <button disabled={bloqueado} onClick={() => { setHistoria(null); setDocumentoInicial(a.documento_pago!); setTab("Documentos de pago") }}>Ver documento de pago</button> : !a.anulada && <button disabled={bloqueado} onClick={() => { setHistoria(null); setAnular({ aplicacion: a.id, deposito: null }) }}>Anular aplicación</button>)}</td></tr>)}{!historia.filas.length && <tr><td colSpan={9}>Sin movimientos registrados.</td></tr>}</tbody></TablaCobros></div><button onClick={() => setHistoria(null)}>Cerrar detalle</button></section></VentanaCobros>}
-    {anular && <VentanaCobros titulo="Anular movimiento" cerrar={() => setAnular(null)} bloqueado={ocupado}><form className="cxc-panel" onSubmit={confirmarAnulacion}><p>La anulación conserva el historial y restaura los saldos correspondientes.</p><label>Motivo de anulación <input aria-label="Motivo de anulación" required minLength={5} maxLength={500} disabled={ocupado} value={motivoAnular} onChange={e => setMotivoAnular(e.target.value)} /></label>{" "}{error && <p role="alert">{error}</p>}<button disabled={ocupado}>Confirmar anulación</button>{" "}<button type="button" disabled={ocupado} onClick={() => setAnular(null)}>Cancelar</button></form></VentanaCobros>}
+      {historia.filas.map(a => <tr key={a.id}><td>{new Date(a.creado_en).toLocaleString("es-EC", { timeZone: "America/Guayaquil" })}</td><td>{a.responsable}</td><td>{a.banco} {a.referencia_deposito ?? "—"} · {a.fecha_deposito ?? "—"}</td><td>{dinero(a.efectivo)}</td><td>{dinero(a.retencion)}</td><td>{dinero(a.ajuste ?? 0)}{a.nota_credito && <div>NC {a.nota_credito.numero} · {a.nota_credito.fecha}</div>}</td><td>{a.referencia_retencion ? `${a.referencia_retencion} · ${a.fecha_retencion ?? "—"}` : Number(a.retencion) > 0 ? "Gestionado por Contabilidad" : "—"}</td><td>{a.anulada ? "Anulado" : "Aplicado"}</td><td>{puedeConciliar && (a.documento_pago ? <button disabled={bloqueado} onClick={() => { setHistoria(null); setDocumentoInicial(a.documento_pago!); setTab("Documentos de pago") }}>Ver documento de pago</button> : a.nota_credito ? !a.anulada && <button disabled={bloqueado} onClick={() => { setHistoria(null); setAnular({ aplicacion: null, deposito: null, nota: a.nota_credito!.operacion }) }}>Anular cruce con nota</button> : !a.anulada && <button disabled={bloqueado} onClick={() => { setHistoria(null); setAnular({ aplicacion: a.id, deposito: null }) }}>Anular aplicación</button>)}</td></tr>)}{!historia.filas.length && <tr><td colSpan={9}>Sin movimientos registrados.</td></tr>}</tbody></TablaCobros></div><button onClick={() => setHistoria(null)}>Cerrar detalle</button></section></VentanaCobros>}
+    {anular && <VentanaCobros titulo="Anular movimiento" cerrar={() => setAnular(null)} bloqueado={ocupado}><form className="cxc-panel" onSubmit={confirmarAnulacion}><p>{anular.nota ? "Se anulará el cruce completo: dinero, retenciones y nota de crédito de todas sus facturas. El depósito y la nota volverán a estar disponibles; se conserva el historial." : "La anulación conserva el historial y restaura los saldos correspondientes."}</p><label>Motivo de anulación <input aria-label="Motivo de anulación" required minLength={5} maxLength={500} disabled={ocupado} value={motivoAnular} onChange={e => setMotivoAnular(e.target.value)} /></label>{" "}{error && <p role="alert">{error}</p>}<button disabled={ocupado}>Confirmar anulación</button>{" "}<button type="button" disabled={ocupado} onClick={() => setAnular(null)}>Cancelar</button></form></VentanaCobros>}
   </main>
 }

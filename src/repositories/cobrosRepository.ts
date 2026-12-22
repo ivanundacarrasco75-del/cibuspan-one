@@ -3,9 +3,10 @@ import { consultaConSesion } from "../lib/consultaConSesion"
 export type FacturaCobro = { comprobante: string; fecha_emision: string; cliente: string; subtotal_importado: number; huella: string; fuente_valida: boolean; total: number | null; vencimiento: string | null; revision: number; verificada: boolean; cobrado: number; retenido: number; ajustado?: number; saldo: number | null }
 export type DepositoCobro = { id: string; banco: string; referencia: string; fecha: string; monto: number; ordenante: string; observaciones: string; anulado: boolean; aplicado: number; disponible: number }
 export type NuevoDeposito = { id: string; banco: string; referencia: string; fecha: string; monto: string; ordenante: string; observaciones: string }
-export type AplicacionCobro = { id: string; efectivo: number; retencion: number; ajuste?: number; documento_pago?: string | null; referencia_retencion: string; fecha_retencion: string | null; referencia_deposito: string | null; fecha_deposito: string | null; banco: string | null; anulada: boolean; responsable: string | null; creado_en: string }
-export type DistribucionCobro = { comprobante: string; revision: number; huella: string; saldo: number; efectivo: string; retencion: string; referencia_retencion: string; fecha_retencion: string | null }
-export type ConciliacionCobro = { id: string; deposito: string | null; filas: DistribucionCobro[]; motivo: string }
+export type NotaCreditoCobro = { numero: string; fecha: string; monto: string }
+export type AplicacionCobro = { id: string; efectivo: number; retencion: number; ajuste?: number; documento_pago?: string | null; nota_credito?: { operacion: string; numero: string; fecha: string; monto: number } | null; referencia_retencion: string; fecha_retencion: string | null; referencia_deposito: string | null; fecha_deposito: string | null; banco: string | null; anulada: boolean; responsable: string | null; creado_en: string }
+export type DistribucionCobro = { comprobante: string; revision: number; huella: string; saldo: number; efectivo: string; retencion: string; ajuste?: string; referencia_retencion: string; fecha_retencion: string | null }
+export type ConciliacionCobro = { id: string; deposito: string | null; filas: DistribucionCobro[]; nota?: NotaCreditoCobro; motivo: string }
 export async function consultarFacturasCobro(desde: string, hasta: string, buscar: string) {
   const filas: FacturaCobro[] = []
   for (let inicio = 0; ; inicio += 500) {
@@ -38,7 +39,10 @@ export async function crearDepositoCobro(d: NuevoDeposito) {
   await ejecutar("fin_cxc_crear_deposito", { p_id: d.id, p_banco: d.banco, p_referencia: d.referencia, p_fecha: d.fecha, p_monto: d.monto, p_ordenante: d.ordenante, p_observaciones: d.observaciones })
 }
 export async function conciliarCobro(d: ConciliacionCobro) {
-  await ejecutar("fin_cxc_conciliar", { p_id: d.id, p_deposito: d.deposito, p_filas: d.filas, p_motivo: d.motivo })
+  await ejecutar(d.nota ? "fin_cxc_conciliar_nota" : "fin_cxc_conciliar", { p_id: d.id, p_deposito: d.deposito, p_filas: d.filas, p_motivo: d.motivo, ...(d.nota ? { p_nota: d.nota } : {}) })
+}
+export async function anularNotaCobro(operacion: string, motivo: string) {
+  await ejecutar("fin_cxc_anular_nota", { p_operacion: operacion, p_motivo: motivo })
 }
 export async function anularCobro(aplicacion: string | null, deposito: string | null, motivo: string) {
   await ejecutar("fin_cxc_anular", { p_aplicacion: aplicacion, p_deposito: deposito, p_motivo: motivo })

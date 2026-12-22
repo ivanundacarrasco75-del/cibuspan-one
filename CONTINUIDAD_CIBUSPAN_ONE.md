@@ -1,5 +1,50 @@
 # Continuidad de CIBUSPAN ONE
 
+22/12/2026, **Conciliación manual con nota de crédito**.
+Sobre main `291f90a`, limpio/cotejado con origin. Iván solicita aplicar una
+nota a dos facturas Tuti para conciliar el depósito menor sin dejar saldo
+falso. Nueva casilla Aplicar nota de crédito en Conciliar, tras elegir
+facturas: número completo, fecha e importe; reparto proporcional al centavo
+editable por factura. El dinero a buscar y las coincidencias bancarias se
+recalculan restando la nota una sola vez. Conserva retenciones separadas y
+permite ajustar el cobro. Una nota completa por cruce, hasta100 facturas de
+un mismo cliente; el reparto debe sumar su importe y no exceder los saldos.
+Requiere revisar el reparto y elegir/confirmar el depósito. Compensación de
+dinero cero no inventa depósito. No se confirmó ningún cruce real por el agente.
+Nuevo RPC fin_cxc_conciliar_nota con validación de revisión/huella/saldo,
+fecha de nota no posterior al banco, permiso Cobros/perfil activo, bloqueo
+de operación/depósito/facturas y transacción atómica. UUID conserva solicitud
+ante respuesta incierta, sin duplicar. Usa ajuste existente para reducir
+saldo; sólo efectivo consume banco. Registro de nota manual y consumo en
+fin_cxc_descuentos_documento con cliente/número normalizados; trigger impide
+su doble consumo también entre registros manuales y documentos importados
+identificados por el mismo número completo. No altera ventas ni reportes
+contables. Historial incluye número/fecha y reparto; anulación de cruce
+completo restaura dinero, retención y crédito, con motivo/responsable.
+Bloquea anular una sola aplicación del grupo. Reintento de anulación antigua
+no afecta otro cruce posterior y no permite reactivar una operación anulada.
+SQL exclusivo `202612220001` instalado por query y registrado tras éxito;
+historial remoto revisado, sin db push ni tocar migraciones anteriores.
+Huellas antes/después idénticas:1167 saldos,334 depósitos,393 aplicaciones,
+150 operaciones,337 consumos,916 cuentas por pagar y5423 líneas de ventas;
+las89 vistas existentes conservaron su definición. Tabla nueva vacía.
+Lectura autenticada iunda correcta: facturas17061/17070 siguen con totales
+2688/2400, sin cobros/retenciones/ajustes; el ejemplo son netos2634,24/2352
+tras2%, menos NC19,20 = depósito4967,04. Sin aplicación real automática.
+SQL PGlite y regresiones aprobadas: batería35 pruebas; rerun13 con casos
+adicionales de documentos Favorita y flujo habitual tras el SQL nuevo.
+Incluye saldo cero, duplicados entre circuitos, anulaciones, atomicidad,
+concurrencia, permisos y compensación sin banco. Chrome simulado prueba
+exactamente dos Tuti + NC19,20, reparto editable/exacto, depósito4967,04,
+reintento503 con mismo UUID, ambas filas azules/saldos0, detalle y anulación
+completa. Regresión Chrome de conciliación sin nota correcta. Móvil390px
+sin desborde ni errores JS; capturas inspeccionadas. npm run build correcto.
+Archivos: src/pages/CobrosConciliacion.tsx y cobrosConciliacion.css,
+src/repositories/cobrosRepository.ts, src/utils/notasCreditoCobros.ts,
+supabase/migrations/202612220001_conciliar_notas_credito.sql,
+pruebas/verificar_notas_credito_cobros.mjs y esta guía.
+Pendiente publicar y cotejar archivos públicos.
+
 14/12/2026, **Roles de pago: tarjeta PAGOS IESS**.
 Sobre main `e958645`, limpio y cotejado con origin antes de editar. Nueva
 tarjeta dentro de Roles de pago con registro manual por mes del aporte,

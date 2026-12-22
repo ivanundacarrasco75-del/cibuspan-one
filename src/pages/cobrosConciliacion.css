@@ -38,3 +38,7 @@
 .cxc-documentos-tarjetas input[type=file] { max-width: 100%; }
 .cxc-documentos-tarjeta, .cxc-documentos-tarjetas .cxc-panel { background: white; border-radius: 8px; }
 .cxc-documento-revision { white-space: normal !important; min-width: 180px; }
+.cxc-nota-credito { margin-block: 12px; padding: 10px; border: 1px solid #bcccd8; min-width: 0; }
+.cxc-nota-credito > label { display: inline-flex; align-items: center; gap: 6px; }
+.cxc-nota-credito .fin-pagos-filtros label { flex-wrap: wrap; }
+.cxc-nota-credito input { max-width: 100%; box-sizing: border-box; }
