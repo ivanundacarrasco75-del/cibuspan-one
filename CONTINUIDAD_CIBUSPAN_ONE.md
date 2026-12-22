@@ -43,7 +43,12 @@ Archivos: src/pages/CobrosConciliacion.tsx y cobrosConciliacion.css,
 src/repositories/cobrosRepository.ts, src/utils/notasCreditoCobros.ts,
 supabase/migrations/202612220001_conciliar_notas_credito.sql,
 pruebas/verificar_notas_credito_cobros.mjs y esta guía.
-Pendiente publicar y cotejar archivos públicos.
+Fuente `d10f771` publicada en main, despliegue Pages `cf6bd678`.
+Cotejo SHA-256 público correcto de64 archivos, incluidos CobrosConciliacion
+y su repositorio/estilos. En la propagación inicial algunos recursos nuevos
+respondieron con HTML de la SPA; cotejo final íntegro correcto tras reintentos.
+Supabase operativo, R2 y firma conservados. Sin pendientes de SQL/publicación.
+Pendiente que Iván revise el reparto y confirme su conciliación real en la app.
 
 14/12/2026, **Roles de pago: tarjeta PAGOS IESS**.
 Sobre main `e958645`, limpio y cotejado con origin antes de editar. Nueva
