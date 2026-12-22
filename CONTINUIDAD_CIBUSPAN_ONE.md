@@ -1,5 +1,31 @@
 # Continuidad de CIBUSPAN ONE
 
+22/12/2026, **Botón de conciliación con nota: validación visible**.
+Sobre main `ed87782`, limpio/cotejado. Captura de Iván: reparto10,14+9,06
+y banco4967,04 correctos, botón desactivado; no se ven número/fecha de la
+nota. El código deshabilitaba silenciosamente Confirmar por cualquier dato
+inválido de la nota. Ahora se puede pulsar con facturas seleccionadas;
+validación previa indica el campo exacto y lo enfoca, sin enviar si faltan
+datos. Aviso junto al botón visible antes del envío para número, fecha,
+importe, reparto o crédito que excede el pago; fecha no posterior al banco.
+El formulario conserva las demás restricciones mediante reportValidity y
+mantiene el mismo UUID ante respuesta incierta. No se elimina validación
+de saldos, cliente, retenciones ni protección de duplicados en servidor.
+Acepta serie explícita002-001-5507 o002001-5507 y rellena sólo los ceros del
+secuencial; guarda002-001-000005507. Número corto5507 sin serie sigue siendo
+inválido y se explica cómo completarlo. No se inventa establecimiento/emisión.
+Dos pruebas aprobadas: formatos/fechas/importes y render JSX/interacción del
+componente real con datos simulados; comprueban botón habilitado, error/foco
+sin RPC, reparto incoherente bloqueado, normalización, efectivo4967,04 y
+reintento con idéntica solicitud/UUID. npm run build correcto. Sin SQL nuevo.
+Intento de lectura de la PWA original por control de pantalla no obtuvo sus
+campos (ventana minimizada/AX no disponible); se cerró la ventana auxiliar
+abierta, sin confirmar conciliación ni cambiar el formulario original.
+No atribuir el bloqueo a un número o fecha concretos que no se observaron.
+Archivos: src/pages/CobrosConciliacion.tsx, src/utils/notasCreditoCobros.ts,
+pruebas/verificar_confirmar_nota_credito.mjs y esta guía.
+Pendiente publicar y cotejar archivos públicos.
+
 22/12/2026, **Conciliación manual con nota de crédito**.
 Sobre main `291f90a`, limpio/cotejado con origin. Iván solicita aplicar una
 nota a dos facturas Tuti para conciliar el depósito menor sin dejar saldo
