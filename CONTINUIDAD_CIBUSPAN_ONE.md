@@ -24,7 +24,11 @@ abierta, sin confirmar conciliación ni cambiar el formulario original.
 No atribuir el bloqueo a un número o fecha concretos que no se observaron.
 Archivos: src/pages/CobrosConciliacion.tsx, src/utils/notasCreditoCobros.ts,
 pruebas/verificar_confirmar_nota_credito.mjs y esta guía.
-Pendiente publicar y cotejar archivos públicos.
+Fuente `c23f3cd` publicada en main, despliegue Pages `f4e3fa53`.
+Cotejo SHA-256 público de64 archivos correcto, incluido CobrosConciliacion;
+Supabase operativo, R2 y firma conservados. Sin pendientes de publicación.
+Iván debe cargar la versión nueva y completar el campo que indique la pantalla;
+el agente no confirmó ni anuló su conciliación real.
 
 22/12/2026, **Conciliación manual con nota de crédito**.
 Sobre main `291f90a`, limpio/cotejado con origin. Iván solicita aplicar una
